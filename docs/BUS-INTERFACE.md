@@ -228,6 +228,41 @@ documents give only the pitch and the 54.04 x 22.55 mm board. **Measure it on a 
 before ordering.** The Tang lies with its USB connector towards the card's front edge (away
 from the C connector), so the cable can be plugged in with the card in the crate.
 
+### Bus-line pull-ups (from the 3202D)
+
+The ND-120 CPU board fits a 1 k pack (RN3, sheet 4 of the 3202D) on LOAD~, RESTART~, CONTINUE~,
+STOP~ and BINT11/12/13/15~, and a capacitor (C1) on POWSENSE~. Bifrost terminates the eight
+lines (180/390 ohm at both ends, ND sheet 880630), so there they change nothing; in a backplane
+that leaves them unterminated they keep ODIN's CMOS status inputs from floating. ODIN uses
+10 k (RN1, RN2) to +5V_CARD: against the termination that is negligible. POWSENSE~ is not
+terminated on the backplane at all (driven by the supply, on Bifrost ATX PWR_OK through JP1),
+so it gets R33 10 k to +5V_CARD and C21 10 nF to GND.
+
+### PCB
+
+`hardware/kicad/rev1/ODIN.kicad_pcb`: 99.8 x 98.46 mm, 4 layers (signals on top and bottom,
+In1 = GND plane, In2 = +3V3 plane), JLCPCB rules from LOKI (0.15 mm track and clearance,
+0.6/0.3 mm vias). J1 at the same position as on LOKI. The Tang sockets J2/J3 lie along the
+front half with the Tang's USB-C at the front edge; the latches, transceivers and MOSFET
+drivers sit between the Tang and J1, the panel connector, LEDs and LOCK/AUTO switch toward the
+front. Every SMD GND/+3V3 pad has its own via into its plane.
+
+- Routed: 0 unconnected, KiCad DRC 0 errors and 0 warnings (planes filled).
+- 912 vias, 8.8 m of track. Supplies: +5V 0.8 mm, +5V_CARD 0.6 mm, +5V_TANG 0.6 mm, +5V_PANEL
+  0.4 mm (IPC-2221 estimate for 1 A at 10 degC rise: 0.3 mm). Worst drop +5V_CARD to the panel
+  fuse: 125 mOhm, 0.13 V at 1 A.
+- Silkscreen: title and revision on top, LED and switch labels, Tang orientation; logo and
+  copyright on the back.
+- 3D: `hardware/kicad/rev1/3d/ODIN-rev1.step` (whole board), the DIN connector model from LOKI,
+  and a stand-in Tang Nano 20K model (`3d/Tang_Nano_20K.step`, source
+  `3d/src/Tang_Nano_20K.FCStd`): board, headers, USB-C and FPGA as boxes, for fit checks only.
+
+Not yet checked: the Tang row spacing (20.32 mm assumed, measure it), the SW1 and J4 land
+patterns against their datasheets, and whether anything on the Tang's underside clashes with
+the parts under it (about 11 mm of clearance above ODIN's top side).
+
+![ODIN rev1 PCB, 3D](images/odin-rev1-3d-iso.png)
+
 ## 7. Schematic
 
 `hardware/kicad/rev1/ODIN.kicad_sch` is the root of a 7-page A3 hierarchy (PDF:
@@ -244,7 +279,7 @@ names used in this document.
 | 6 | `status_chain.kicad_sch` | U13/U14 status buffers, SW1 LOCK/AUTO, U15 chain heads |
 | 7 | `panel_uart.kicad_sch` | J4 panel UART, F2/D2, R28/R29, U16 |
 
-98 parts, 182 nets. ERC: 0 errors; 16 warnings, all the deliberate ties of U5's unused second
+102 parts, 182 nets. ERC: 0 errors; 16 warnings, all the deliberate ties of U5's unused second
 half (A8-15, B8-15) to GND. Every part except the test pad TP1 has a footprint and an LCSC number.
 
 ![Control sheet](images/odin-rev1-sch-5-control.png)
@@ -265,11 +300,13 @@ half (A8-15, B8-15) to GND. Every part except the test pad TP1 has a footprint a
 | R1-R12 | 100 k 0603 | C25803 | gate pull-downs |
 | R13-R26 | 10 k 0603 | C25804 | pull-ups on strobes/enables (R13-R23), CAP_STROBE pull-down (R24), switch pull-ups (R25, R26) |
 | R28-R32 | 1 k 0603 | C21190 | panel UART series (R28, R29), LED resistors (R30-R32) |
+| RN1, RN2 | 4 x 10 k 0603 array (4D03WGJ0103T5E) | C29718 | pull-ups to +5V_CARD on LOAD, RESTART, CONTINUE, STOP (RN1) and BINT11, 12, 13, 15 (RN2), as RN3 on the 3202D |
+| R33, C21 | 10 k 0603, 10 nF 0603 | C25804, C57112 | POWSENSE~ pull-up and filter, as C1 on the 3202D |
 | SW1 | SHOU HAN 2.54-2P TPGT | C6331180 | LOCK / AUTO |
 | F1, D3, D1 | 2 A 1812 polyfuse, SMBJ5.0A, SS34 | C2982282, C113974, C8678 | power entry |
 | J4, F2, D2 | ZX-MX1.25-4PWT (PicoBlade), 500 mA 1206 polyfuse, SS34 | C7430470, C315893, C8678 | panel UART connector and supply |
 | LED1, LED2, LED3 | 0805 green, yellow, yellow | C2297, C2296, C2296 | +5V_CARD, 3.3 V, status |
-| C1-C20, C40-C42 | 100 nF 0603; 22 uF and 10 uF 0805 | C14663; C45783, C15850 | decoupling and bulk |
+| C1-C20, C40-C42 (C21 above) | 100 nF 0603; 22 uF and 10 uF 0805 | C14663; C45783, C15850 | decoupling and bulk |
 | TP1 | 1.5 mm test pad | - | spare Tang ball 31 |
 
 Footprints still to check against datasheets before layout: SW1

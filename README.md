@@ -16,8 +16,10 @@ on-board memory that device cards such as LOKI use for DMA.
 Target: the original 39.3216 MHz CPU clock, so every bus cycle is tick-for-tick the 3202D's.
 
 Status: rev1 schematic done (Tang Nano 20K carrier, 7-sheet hierarchy, PDF in
-[docs/hardware/odin-rev1-schematic.pdf](docs/hardware/odin-rev1-schematic.pdf)); PCB not started.
+[docs/hardware/odin-rev1-schematic.pdf](docs/hardware/odin-rev1-schematic.pdf)); PCB routed (4 layers, DRC clean).
 See [docs/BUS-INTERFACE.md](docs/BUS-INTERFACE.md) for the bus interface spec and [docs/PLAN.md](docs/PLAN.md) for the FPGA, memory and cost planning.
+
+![ODIN rev1 PCB](docs/images/odin-rev1-3d-iso.png)
 
 ![ODIN rev1 schematic, bus control sheet](docs/images/odin-rev1-schematic.png)
 
