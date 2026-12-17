@@ -9,8 +9,10 @@ on-board memory that device cards such as LOKI use for DMA.
 
 Target: the original 39.3216 MHz CPU clock, so every bus cycle is tick-for-tick the 3202D's.
 
-Status: planning. See [docs/PLAN.md](docs/PLAN.md) for the bus interface, the FPGA choice,
-on-board memory and the decisions still open.
+Status: rev1 schematic done (Tang Nano 20K carrier). See [docs/BUS-INTERFACE.md](docs/BUS-INTERFACE.md)
+for the bus interface spec and [docs/PLAN.md](docs/PLAN.md) for the FPGA, memory and cost planning.
+
+![ODIN rev1 schematic](docs/images/odin-rev1-schematic.png)
 
 Part of RetroCore Labs: LOKI (device card), Bifrost (backplane), ODIN (CPU card).
 

@@ -1,0 +1,4 @@
+(sym_lib_table
+  (version 7)
+  (lib (name "DIN41612_R_3x32")(type "KiCad")(uri "${KIPRJMOD}/symbols/DIN41612_R_3x32.kicad_sym")(options "")(descr "DIN 41612 right-angle 3x32 connector (from LOKI)"))
+)

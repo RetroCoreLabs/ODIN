@@ -3,3 +3,5 @@
 _autosave-*
 *.kicad_prl
 fp-info-cache
+hardware/kicad/rev1/vector-drafts/
+hardware/kicad/rev1/ODIN.net
