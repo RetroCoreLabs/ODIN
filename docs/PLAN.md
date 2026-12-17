@@ -188,7 +188,76 @@ B is the cheaper alternative if the SRAM price or stock is a problem; it costs R
    Alternative rev1: a carrier for a QMTECH Artix-7 module (2-4 layers, no BGA), then rev2 with
    the FPGA on the card.
 
-## 7. Decisions needed
+## 7. Cost estimates (5 boards, JLCPCB, 2026-12-17)
+
+Part prices are JLCPCB's 1-piece prices on 2026-12-17. PCB and assembly figures are
+**estimates**: the bare-board prices are guesses for a LOKI-sized card (about 160 x 100 mm)
+until JLCPCB's instant quote is run on a real outline, and module prices are AliExpress
+listings. Shipping, VAT and customs are not included.
+
+Common to every option, per board:
+
+| Item | Price |
+|---|---|
+| 2 x 74LVT16245B (C458772) | $1.29 |
+| 12 x DMG1012T-7 (C20512) | $0.87 |
+| 3 x SN74LV14A (C7780) | $0.45 |
+| SN74AHCT125 (C155176) | $0.45 |
+| C connector, HCTL HC-CZ254-3-32-W-12.89-G0-M (C53054908) | $1.69 |
+| CH343P USB-UART (C2846043) | $0.99 |
+| Passives, LEDs, USB-C, microSD socket, headers (estimate) | about $4.00 |
+| **Bus interface + I/O** | **about $9.75** |
+| W25Q128JVSIQ config flash (C97521, Basic) | $2.08 |
+| 50 MHz oscillator (C717684) | $0.52 |
+| Regulators 1.0 / 1.8 / 3.3 V with inductors (TPS62A01, TLV62569, LDO; estimate) | about $1.50 |
+| **FPGA support (on-board FPGA only)** | **about $4.10** |
+
+Main parts, per board:
+
+| Part | Price |
+|---|---|
+| XC7A35T-2FGG484I (C1521727) | $24.31 |
+| XC7A50T-2FGG484I (C506728) | $34.55 |
+| XC7A100T-2FGG484I (C410276) | $51.76 |
+| IS61WV204816BLL-10TLI SRAM, 4 MB (C1349134) | $28.26 |
+| W9825G6KH-6 SDRAM, 32 MB (C62246) | $5.32 |
+| QMTECH XC7A35T SDRAM core board (AliExpress, estimate) | about $50 |
+| Tang Nano 20K (estimate) | about $27 |
+
+Fab and assembly assumptions:
+
+- On-board BGA: 6-layer PCB (estimate $70 for 5) and **Standard PCBA** (BGA needs it):
+  setup $25.56, stencil $8.21, X-ray $1.64 per board, about 12 Extended parts at $3.07, the
+  C connector's 96 through-hole joints at $0.0164 each plus $3.58 labour, plus about $10 for
+  SMT joints - about $100 for 5 boards.
+- Module carriers: 4-layer PCB (estimate $35 for 5), **Economic PCBA**, about $54 for 5
+  boards. The module itself is bought separately and plugged in.
+
+Totals for 5 assembled boards:
+
+| Option | Memory | Parts | PCB | Assembly | **Total** | Per board | Reaches 40 MHz? |
+|---|---|---|---|---|---|---|---|
+| XC7A35T-2 on board | SRAM 4 MB | $332 | $70 | $100 | **about $500** | $100 | Yes, expected (-2 part) |
+| XC7A35T-2 on board | SDRAM 32 MB | $217 | $70 | $100 | **about $390** | $78 | Yes, after SDRAM bridge work |
+| XC7A50T-2 on board | SRAM 4 MB | $383 | $70 | $100 | **about $555** | $111 | Yes, expected |
+| XC7A50T-2 on board | SDRAM 32 MB | $269 | $70 | $100 | **about $440** | $88 | Yes, after bridge work |
+| XC7A100T-2 on board | SRAM 4 MB | $469 | $70 | $100 | **about $640** | $128 | Yes, expected (Nexys die) |
+| XC7A100T-2 on board | SDRAM 32 MB | $355 | $70 | $100 | **about $525** | $105 | Yes, after bridge work |
+| QMTECH XC7A35T module carrier | SDRAM on module | $304 | $35 | $54 | **about $390** | $78 | Uncertain: -1 part, bridge work |
+| Tang Nano 20K carrier | SDRAM on module | $197 | $35 | $54 | **about $285** | $57 | No (about 23 MHz) |
+
+What moves the numbers most:
+
+- **Memory:** SRAM instead of SDRAM adds about $23 a board ($115 for 5).
+- **FPGA size:** XC7A35T to XC7A100T adds about $27 a board ($137 for 5).
+- **BGA on the card** costs Standard PCBA and 6 layers (about $80 more for 5 than a module
+  carrier in fab and assembly), but removes the $50 module from every board.
+- With a module carrier, an on-board SRAM does not fit: the headers have about 90 usable pins
+  and the bus (60) plus SRAM (41) need about 100. The carrier uses the module's SDRAM.
+- Assembling only 2 of the 5 boards cuts the parts cost by 60 % but not the fixed fees
+  (setup, stencil, PCB).
+
+## 8. Decisions needed
 
 1. FPGA on the card (BGA, 6 layers) or a plug-in Artix-7 module for rev1?
 2. Which part: XC7A35T-2 (cheapest, fits) or XC7A100T-2 (same die as the board that already
