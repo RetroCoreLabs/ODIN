@@ -1,4 +1,10 @@
-<p align="center"><img src="assets/Odin.svg" alt="ODIN" width="420"></p>
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/Odin-light.svg">
+    <source media="(prefers-color-scheme: light)" srcset="assets/Odin.svg">
+    <img alt="ODIN" src="assets/Odin.svg" width="420">
+  </picture>
+</p>
 
 # ODIN - ND-120 CPU card for the ND-100 bus
 
