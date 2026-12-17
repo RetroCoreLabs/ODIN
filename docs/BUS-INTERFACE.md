@@ -19,18 +19,30 @@ headers with 34 free IOs"). A CPU card needs about 60 bus signals (PLAN.md secti
 the architecture LOKI already proved: an 8-bit internal bus **DBUS0-7** with latches and buffers
 hanging off it, plus direct pins only for the strobes that must react within one bus tick.
 
+The latches and buffers are not given a pin each. A 3-bit port address **PA0-2** with a read
+strobe **/RD** and a write strobe **/WR** goes to two 74LVC138 decoders: the read decoder
+enables one source onto DBUS, the write decoder clocks one latch from DBUS. Seven pins select
+eight read and eight write ports.
+
 | Path | Parts | Tang pins |
 |---|---|---|
-| BD0-23 out: CPU address and write data onto the bus | 3 x 74LVC574 (output latches, loaded from DBUS) -> 2 x 74LVT16245B | 8 DBUS + 3 LE_OUT + 1 /BD_OE |
-| BD0-23 in: read data, DMA address and DMA write data | 3 x 74LVC574 (input latches on the bus lines) -> DBUS | 3 /OE_IN + 1 CAP_STROBE |
-| Input latch clock | 74LVC1G86: LATCH_CLK = BAPR_IN XOR CAP_STROBE (as LOKI) | - |
-| Slow open-drain outputs: BINPUT, BMEM, SEMRQ, BREF, BERROR, BMCL, RUN | 74LVC574 control latch -> 7 x DMG1012T | LE_CTL + /OE_CTL |
-| Fast open-drain outputs: BAPR, BDAP, BIOXE, BDRY, BINACK | 74LVC14A -> 5 x DMG1012T | 5 |
-| Fast inputs: BAPR, BREQ, BDAP, BDRY, BINPUT | 74LVC14A (Schmitt, inverting) | 5 |
-| Slow inputs: BINT10-13, BINT15, SEMRQ, BPARERR, BMEM; LOAD, CONTINUE, STOP, RESTART, POWSENSE, BIOXE, BINACK, BREF | 2 x 74LVC541 status buffers -> DBUS | /OE_ST0, /OE_ST1 |
-| Daisy chain heads: OUTIDENT, OUTGRANT | 74AHCT125 on +5 V | 2 |
-| Control-panel UART (RCL CYD P1 pinout) | 1 k series resistors, TVS | 2 |
-| **Total** | | **34 of 34** |
+| Internal data bus | DBUS0-7 | 8 |
+| Port select | PA0-2, /RD, /WR -> U17 (read) and U18 (write) 74LVC138 | 5 |
+| BD0-23 out: CPU address and write data onto the bus | write ports 0-2 -> U1-U3 74LVC574 -> U4/U5 74LVT16245B | /BD_OE: 1 |
+| BD0-23 in: read data, DMA address and DMA write data | U6-U8 74LVC574 on the bus lines -> read ports 0-2 | CAP_STROBE: 1 |
+| Input latch clock | U9 74LVC1G86: LATCH_CLK = BAPR_IN XOR CAP_STROBE (as LOKI) | - |
+| Slow open-drain outputs: BINPUT, BMEM, SEMRQ, BREF, BERROR, BMCL, RUN | write port 3 -> U10 74LVC574 control latch -> Q6-Q12 | /OE_CTL: 1 |
+| Fast open-drain outputs: BAPR, BDAP, BIOXE, BDRY, BINACK | U11 74LVC14A -> Q1-Q5 | 5 |
+| Fast inputs: BAPR, BREQ, BDAP, BDRY, BINPUT | U12 74LVC14A (Schmitt, inverting) | 5 |
+| Slow inputs: BINT10-13, BINT15, SEMRQ, BPARERR, BMEM | read port 3 -> U13 74LVC541A | - |
+| Slow inputs: LOAD, CONTINUE, STOP, RESTART, POWSENSE, BIOXE, LOCK and AUTO switches | read port 4 -> U14 74LVC541A | - |
+| Daisy chain heads: OUTIDENT, OUTGRANT | U15 74AHCT125 on +5 V | 2 |
+| Control-panel UART (RCL CYD P1 pinout) | 1 k series resistors, USBLC6-2SC6 | 2 |
+| Spare, on test point TP1 | ball 31 | 1 |
+| **Total used** | | **31 of 34** |
+
+Three balls stay with the Tang: 85 (microSD DAT1), 80 (microSD DAT2) and 79 (the WS2812 LED).
+They are not connected on ODIN.
 
 Why the fast set is what it is: the address must be captured at the BAPR edge (hardware does it
 through the XOR), and the CPU's own cycle waits on BDRY and answers DMA on BDAP. BINPUT is read
@@ -38,34 +50,80 @@ directly so the on-board memory knows the direction of a DMA cycle at once. Ever
 slow set is a level that is held for a whole cycle or longer, so one DBUS transfer (a few tens of
 ns at the FPGA's I/O clock) is fast enough.
 
+### Port map
+
+| PA2-0 | Read (/RD low): drives DBUS | Write (/WR low): loads on the rising edge of /WR |
+|---|---|---|
+| 0 | U6: BD0-7 input latch | U1: BD0-7 output latch |
+| 1 | U7: BD8-15 input latch | U2: BD8-15 output latch |
+| 2 | U8: BD16-23 input latch | U3: BD16-23 output latch |
+| 3 | U13: status 0 | U10: control latch |
+| 4 | U14: status 1 | spare (U18 O4, not connected) |
+| 5-7 | spare (U17 O5-O7, not connected) | spare (U18 O5-O7, not connected) |
+
+- Read cycle: set PA, release DBUS (input), pull /RD low, sample DBUS after the 74LVC138 and
+  buffer delays (74LVC138 about 5 ns, 74LVC541A/574A output enable about 6 ns at 3.3 V), release
+  /RD. Never drive DBUS while /RD is low.
+- Write cycle: set PA, drive DBUS, pull /WR low, release /WR: the 74LVC574 clocks on the rising
+  edge of its /LD line, which is the end of the /WR pulse. Change PA only while /RD and /WR are
+  both high, or the decoders glitch onto another port.
+
+| Bit | Control latch (write port 3), 1 = line asserted | Status 0 (read port 3), 0 = asserted | Status 1 (read port 4), 0 = asserted |
+|---|---|---|---|
+| 0 | BINPUT~ | BINT10~ | LOAD~ |
+| 1 | BMEM~ | BINT11~ | CONTINUE~ |
+| 2 | SEMRQ~ | BINT12~ | STOP~ |
+| 3 | BREF~ | BINT13~ | RESTART~ |
+| 4 | BERROR~ | BINT15~ | POWSENSE~ |
+| 5 | BMCL~ | SEMRQ~ | BIOXE~ |
+| 6 | RUN~ | BPARERR~ | LOCK switch (SW1-1 on) |
+| 7 | status LED LED3 | BMEM~ | AUTO switch (SW1-2 on) |
+
+The status buffers pass the raw bus level, so 0 means the line is asserted. The control latch
+drives MOSFET gates, so 1 asserts the line. Its outputs are enabled by /OE_CTL, which is pulled
+high: after power-up the outputs float and the 100 k gate pull-downs keep Q6-Q12 off.
+
+### LOCK and AUTO switch (SW1)
+
+A 2-position SMD slide DIP switch (SHOU HAN 2.54-2P TPGT, LCSC C6331180) with 10 k pull-ups
+(R25, R26) to 3.3 V; ON = closed = low = asserted, read on status 1 bits 6 and 7.
+
+- **AUTO** stands in for the ND-120's EAUTO~ input (A plug c19, tied high in the nd-120 core,
+  `ND120_CORE.v`): ON = boot automatically, OFF = stop in OPCOM.
+- **LOCK** stands in for the panel key's lock position: the gateware ignores the panel's
+  STOP/LOAD/MCL commands while it is on.
+
+Both are read by the gateware; neither touches the bus.
+
 ## 2. Tang Nano 20K pin map
 
 Header positions from the rig wiring (`nd-120/Verilog/fpga/tang-nano-20k/rig/wiredef.json`),
 balls from the Sipeed pin sheet. Left header = J6 on the Tang, right header = J5, USB at the top.
-"Low = assert" means the Tang pin is driven low to assert the bus line; during configuration
-the Tang's pins float high (weak pull-up), so every output is inactive until the design runs.
+During configuration the Tang's pins float; every strobe and enable on ODIN has a 10 k pull-up
+to 3.3 V (R13-R23) and CAP_STROBE a 10 k pull-down (R24), so nothing is driven or clocked until
+the design runs.
 
 ### Left header (Tang J6) -> ODIN J3
 
 | Pin | Ball | ODIN signal | Dir (Tang view) | Level |
 |---|---|---|---|---|
-| 1 | 73 | /OE_IN0 | out | low = input latch 0 (BD0-7) drives DBUS |
-| 2 | 74 | /OE_IN1 | out | low = input latch 1 (BD8-15) drives DBUS |
-| 3 | 75 | /OE_IN2 | out | low = input latch 2 (BD16-23) drives DBUS |
-| 4 | 85 | PANEL_RX | in | UART from the panel connector (microSD DAT1, unused in 1-bit SD mode) |
-| 5 | 77 | LE_OUT0 | out | rising edge loads output latch 0 (BD0-7) |
+| 1 | 73 | PA0 | out | port address bit 0 |
+| 2 | 74 | PA1 | out | port address bit 1 |
+| 3 | 75 | PA2 | out | port address bit 2 |
+| 4 | 85 | - | - | not connected (microSD DAT1) |
+| 5 | 77 | /RD | out | low = selected read port drives DBUS |
 | 6 | 15 | BAPR_IN | in | 1 = BAPR~ asserted (Tang LED0 lights when 0) |
 | 7 | 16 | BREQ_IN | in | 1 = BREQ~ asserted |
-| 8 | 27 | LE_OUT1 | out | rising edge loads output latch 1 (BD8-15) |
-| 9 | 28 | LE_OUT2 | out | rising edge loads output latch 2 (BD16-23) |
+| 8 | 27 | /WR | out | rising edge loads the selected write port |
+| 9 | 28 | /OE_CTL | out | low = control latch drives Q6-Q12 |
 | 10 | 25 | /BD_OE | out | low = 74LVT16245B drive BD0-23 |
-| 11 | 26 | LE_CTL | out | rising edge loads the control latch |
-| 12 | 29 | /OE_ST0 | out | low = status buffer 0 drives DBUS |
+| 11 | 26 | PANEL_TX | out | UART to the panel connector |
+| 12 | 29 | PANEL_RX | in | UART from the panel connector |
 | 13 | 30 | CAP_STROBE | out | toggles the input latch clock (XOR with BAPR_IN) |
-| 14 | 31 | /OE_ST1 | out | low = status buffer 1 drives DBUS |
+| 14 | 31 | SPARE | - | test point TP1 |
 | 15 | 17 | BINPUT_IN | in | 1 = BINPUT~ asserted |
-| 16 | 20 | /OUTGRANT | out | low = assert OUTGRANT~ |
-| 17 | 19 | /OUTIDENT | out | low = assert OUTIDENT~ |
+| 16 | 20 | /OUTGRANT_T | out | low = assert OUTGRANT~ |
+| 17 | 19 | /OUTIDENT_T | out | low = assert OUTIDENT~ |
 | 18 | 18 | /BINACK_OUT | out | low = assert BINACK~ |
 | 19 | - | 3V3 | power | Tang 3.3 V out, feeds ODIN's logic |
 | 20 | - | GND | | |
@@ -77,10 +135,10 @@ the Tang's pins float high (weak pull-up), so every output is inactive until the
 | 1 | - | 5V | power | from the bus +5 V through F1 and D1 |
 | 2 | - | GND | | |
 | 3 | 76 | BDAP_IN | in | 1 = BDAP~ asserted |
-| 4 | 80 | /OE_CTL | out | low = control latch drives the MOSFETs (Tang 10 k pull-up keeps it off) |
+| 4 | 80 | - | - | not connected (microSD DAT2) |
 | 5-12 | 42, 41, 56, 54, 51, 48, 55, 49 | DBUS0-7 | bidir | internal data bus |
 | 13 | 86 | BDRY_IN | in | 1 = BDRY~ asserted |
-| 14 | 79 | PANEL_TX | out | UART to the panel connector (also drives the Tang's WS2812, which flickers) |
+| 14 | 79 | - | - | not connected (WS2812 data) |
 | 15 | - | GND | | |
 | 16 | - | 3V3 | power | |
 | 17 | 72 | /BAPR_OUT | out | low = assert BAPR~ |
@@ -98,19 +156,19 @@ C-connector pins from the Bifrost netlist (which follows ND's documents):
 
 | Signal | Pin | ODIN path |
 |---|---|---|
-| BD0-23 | c3/a3 ... b10 (BD0 c3, BD1 a3, ..., BD16-23 b3-b10) | U4/U5 74LVT16245B (out), U6-U8 74LVC574 (in) |
-| BAPR~ | a20 | U11 '14 -> Q8 out; U12 '14 in |
-| BDAP~ | c18 | U11 -> Q9 out; U12 in |
-| BIOXE~ | c19 | U11 -> Q10 out; status 1 |
-| BDRY~ | a19 | U11 -> Q11 out; U12 in |
-| BINACK~ | b19 | U11 -> Q12 out; status 1 |
-| BINPUT~ | a18 | control latch -> Q1 out; U12 in |
-| BMEM~ | c20 | control latch -> Q2 out; status 0 |
-| SEMRQ~ | a17 | control latch -> Q3 out; status 0 |
-| BREF~ | a12 | control latch -> Q4 out; status 1 |
-| BERROR~ | b21 | control latch -> Q5 out |
-| BMCL~ | b20 | control latch -> Q6 out |
-| RUN~ | b14 | control latch -> Q7 out |
+| BD0-23 | c3/a3 ... b10 (BD0 c3, BD1 a3, ..., BD16-23 b3-b10) | U4/U5 74LVT16245B (out), U6-U8 74LVC574A (in) |
+| BAPR~ | a20 | U11 -> Q1 out; U12 in |
+| BDAP~ | c18 | U11 -> Q2 out; U12 in |
+| BIOXE~ | c19 | U11 -> Q3 out; status 1 |
+| BDRY~ | a19 | U11 -> Q4 out; U12 in |
+| BINACK~ | b19 | U11 -> Q5 out |
+| BINPUT~ | a18 | control latch -> Q6 out; U12 in |
+| BMEM~ | c20 | control latch -> Q7 out; status 0 |
+| SEMRQ~ | a17 | control latch -> Q8 out; status 0 |
+| BREF~ | a12 | control latch -> Q9 out |
+| BERROR~ | b21 | control latch -> Q10 out |
+| BMCL~ | b20 | control latch -> Q11 out |
+| RUN~ | b14 | control latch -> Q12 out |
 | BREQ~ | c12 | U12 in |
 | BINT10~, 11~, 12~, 13~, 15~ | a15, c15, a16, c16, c17 | status 0 |
 | BPARERR~ | b18 | status 0 |
@@ -128,17 +186,19 @@ ND pin lists put BMEM~ on c20 (c28 is +12 V). ODIN follows c20.
 ### Drive and receive (unchanged from LOKI's drive review)
 
 - Holding a terminated line low takes about 49 mA (control lines) or 39 mA (BD) at 0.4 V.
-  74LVT16245B sinks 64 mA; each DMG1012T sinks far more than 49 mA.
+  74LVT16245B sinks 64 mA. DMG1012T: RDS(on) 0.4 ohm at 2.5 V gate, so 56 mA (worst
+  case, line pulled to 0 V) gives about 0.02 V.
 - **Open drain everywhere**, including BIOXE, BINACK and BERROR (3-state on the 3202D but only
   ever pulled low against the termination).
-- MOSFET gates: fast outputs from a 74LVC14A (Tang pin high, also during configuration = MOSFET
-  off); latched outputs from the control latch with a 100 k pull-down on each gate, and /OE_CTL
-  held high by the Tang's 10 k pull-up on ball 80 until the design enables it.
+- MOSFET gates: fast outputs from a 74LVC14A (its input pulled high = MOSFET off until the Tang
+  drives it); latched outputs from the control latch, with a 100 k pull-down on every gate
+  (R1-R12) and /OE_CTL pulled high until the design enables it.
 - 74LVT16245B: DIR fixed A to B (latch to bus), /OE from /BD_OE with a 10 k pull-up. Ioff: an
   unpowered ODIN does not load the bus.
-- Input latches and status buffers read the 5 V bus lines directly (LVC inputs tolerate 5.5 V).
-  The five fast inputs go through 74LVC14A Schmitt inverters, as ND recommends hysteresis.
-- No termination or pull-ups on the card: Bifrost terminates every line at both ends.
+- Input latches and status buffers read the 5 V bus lines directly (LVC inputs tolerate 5.5 V,
+  and have Ioff). The five fast inputs go through 74LVC14A Schmitt inverters, as ND recommends
+  hysteresis.
+- No termination or pull-ups on the bus lines: Bifrost terminates every line at both ends.
 
 ## 4. Power
 
@@ -149,7 +209,7 @@ ND pin lists put BMEM~ on c20 (c28 is +12 V). ODIN follows c20.
 - **3.3 V logic** (all LVC/LVT parts) from the Tang's 3V3 pins: one domain with the Tang's I/O, so
   no part is driven while unpowered on the Tang side. The bus side of the LVT16245B has Ioff.
 - **74AHCT125** on +5V_CARD (it drives 5 V chain levels).
-- LEDs: +5V_CARD (green), 3.3 V (yellow), and a status LED on control latch Q7.
+- LEDs: +5V_CARD (green), 3.3 V (yellow), and a status LED (yellow) on control latch Q7.
 
 ## 5. Control-panel UART
 
@@ -170,37 +230,60 @@ from the C connector), so the cable can be plugged in with the card in the crate
 
 ## 7. Schematic
 
-`hardware/kicad/rev1/ODIN.kicad_sch` (one A2 sheet, PDF in `docs/hardware/odin-rev1-schematic.pdf`).
-92 parts, 164 nets. ERC: 0 errors; 16 warnings, all the deliberate ties of U5's unused second
-half (A8-15, B8-15) to GND.
+`hardware/kicad/rev1/ODIN.kicad_sch` is the root of a 7-page A3 hierarchy (PDF:
+`docs/hardware/odin-rev1-schematic.pdf`). Sheets talk through global labels with the signal
+names used in this document.
 
-| Ref | Part | Function |
+| Page | File | Content |
 |---|---|---|
-| J1 | HCTL HC-CZ254-3-32-W-12.89-G0-M | ND-100 C connector |
-| J2, J3 | 1x20 female header | Tang Nano 20K sockets (J2 = Tang J5 right, J3 = Tang J6 left) |
-| U1-U3 | 74LVC574A | BD output latches (LE_OUT0-2) |
-| U4, U5 | 74LVT16245B | BD drivers, A->B |
-| U6-U8 | 74LVC574A | BD input latches (LATCH_CLK, /OE_IN0-2) |
-| U9 | 74LVC1G86 | LATCH_CLK = BAPR_IN XOR CAP_STROBE |
-| U10 | 74LVC574A | control latch (BINPUT, BMEM, SEMRQ, BREF, BERROR, BMCL, RUN, status LED) |
-| U11 | 74LVC14A | fast output gate drive (BAPR, BDAP, BIOXE, BDRY, BINACK) |
-| U12 | 74LVC14A | fast inputs (BAPR, BREQ, BDAP, BDRY, BINPUT) |
-| U13, U14 | 74LVC541A | status buffers |
-| U15 | 74AHCT125 | OUTIDENT, OUTGRANT |
-| U16 | USBLC6-2SC6 | panel UART ESD |
-| Q1-Q12 | DMG1012T | open-drain bus drivers, R1-R12 100 k gate pull-downs |
-| R13-R26, R27 | 10 k | pull-ups on every strobe/enable; pull-down on CAP_STROBE |
-| F1, D3, D1 | 2 A polyfuse, SMBJ5.0A, SS34 | power entry |
-| J4, F2, D2, R28, R29 | PicoBlade, 500 mA polyfuse, SS34, 1 k | panel UART |
-| LED1-3 | 0805 | +5V_CARD, 3.3 V, status |
+| 1 | `ODIN.kicad_sch` | overview |
+| 2 | `conn_power.kicad_sch` | J1 C connector, F1/D1/D3 power entry, power LEDs |
+| 3 | `tang.kicad_sch` | J2/J3 Tang sockets, U17/U18 port decoders, pull-ups R13-R24 |
+| 4 | `bd_path.kicad_sch` | U1-U3 output latches, U4/U5 74LVT16245B, U6-U8 input latches, U9 XOR |
+| 5 | `control.kicad_sch` | U10 control latch, U11/U12 74LVC14A, Q1-Q12 with R1-R12, LED3 |
+| 6 | `status_chain.kicad_sch` | U13/U14 status buffers, SW1 LOCK/AUTO, U15 chain heads |
+| 7 | `panel_uart.kicad_sch` | J4 panel UART, F2/D2, R28/R29, U16 |
 
+98 parts, 182 nets. ERC: 0 errors; 16 warnings, all the deliberate ties of U5's unused second
+half (A8-15, B8-15) to GND. Every part except the test pad TP1 has a footprint and an LCSC number.
+
+![Control sheet](images/odin-rev1-sch-5-control.png)
+
+| Ref | Part | LCSC | Function |
+|---|---|---|---|
+| J1 | HCTL HC-CZ254-3-32-W-12.89-G0-M | C53054908 | ND-100 C connector |
+| J2, J3 | Kinghelm KH-2.54FH-1X20P-H8.5 | C2905423 | Tang Nano 20K sockets (J2 = Tang J5 right, J3 = Tang J6 left) |
+| U1-U3, U6-U8, U10 | SN74LVC574ADWR | C2677739 | BD output latches, BD input latches, control latch |
+| U4, U5 | 74LVT16245BDGG | C458772 | BD drivers, A->B |
+| U9 | SN74LVC1G86DCKR | C52350 | LATCH_CLK = BAPR_IN XOR CAP_STROBE |
+| U11, U12 | SN74LVC14ADR | C133541 | fast output gate drive; fast Schmitt inputs |
+| U13, U14 | SN74LVC541ADWR | C2652110 | status buffers |
+| U15 | SN74AHCT125DR | C155176 | OUTIDENT, OUTGRANT (units 3/4 unused, disabled) |
+| U16 | USBLC6-2SC6 | C7519 | panel UART ESD |
+| U17, U18 | 74LVC138AD,118 | C6061 | read and write port decoders |
+| Q1-Q12 | DMG1012T-7 | C20512 | open-drain bus drivers |
+| R1-R12 | 100 k 0603 | C25803 | gate pull-downs |
+| R13-R26 | 10 k 0603 | C25804 | pull-ups on strobes/enables (R13-R23), CAP_STROBE pull-down (R24), switch pull-ups (R25, R26) |
+| R28-R32 | 1 k 0603 | C21190 | panel UART series (R28, R29), LED resistors (R30-R32) |
+| SW1 | SHOU HAN 2.54-2P TPGT | C6331180 | LOCK / AUTO |
+| F1, D3, D1 | 2 A 1812 polyfuse, SMBJ5.0A, SS34 | C2982282, C113974, C8678 | power entry |
+| J4, F2, D2 | ZX-MX1.25-4PWT (PicoBlade), 500 mA 1206 polyfuse, SS34 | C7430470, C315893, C8678 | panel UART connector and supply |
+| LED1, LED2, LED3 | 0805 green, yellow, yellow | C2297, C2296, C2296 | +5V_CARD, 3.3 V, status |
+| C1-C20, C40-C42 | 100 nF 0603; 22 uF and 10 uF 0805 | C14663; C45783, C15850 | decoupling and bulk |
+| TP1 | 1.5 mm test pad | - | spare Tang ball 31 |
+
+Footprints still to check against datasheets before layout: SW1
+(`Button_Switch_SMD:SW_DIP_SPSTx02_Slide_6.7x6.64mm_W8.61mm_P2.54mm_LowProfile`) and J4 (Molex
+53261 land pattern for the ZX-MX1.25 clone).
 
 ## 8. What the gateware has to do (summary)
 
-- Run the DBUS as a small engine at a few times the CPU clock: load output latches, toggle
-  LE/OE strobes, read the input latches and status buffers.
+- Run the DBUS as a small engine at a few times the CPU clock: set PA, pulse /WR to load an
+  output or control latch, pulse /RD to read an input latch or status buffer.
 - Present the latched/sampled lines to the nd-120 core's existing bus pins (its sync stages
-  stay), drive the five fast strobes directly.
-- Keep /OE_CTL, /BD_OE and /OE_STx inactive until reset is done.
+  stay), drive the five fast strobes and the two chain heads directly.
+- Keep /OE_CTL, /BD_OE, /RD and /WR inactive until reset is done; load the control latch with 0
+  before enabling /OE_CTL.
+- Read SW1 (status 1 bits 6-7) at reset: AUTO replaces EAUTO~, LOCK gates the panel commands.
 - The rig gateware (`nd-120/.../rig/`) has the latch model of LOKI's glue; ODIN is the same glue
-  seen from the CPU side, plus the control latch and status buffers.
+  seen from the CPU side, plus the decoders, the control latch and the status buffers.

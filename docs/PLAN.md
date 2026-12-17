@@ -1,7 +1,7 @@
 # ODIN - planning: bus interface, FPGA and on-board memory
 
-Status: research and planning, 2026-12-17. No schematic yet. Decisions still open are listed
-at the end.
+Status: research and planning, 2026-12-17. The rev1 (Tang Nano 20K) schematic is done, see
+[BUS-INTERFACE.md](BUS-INTERFACE.md). Decisions still open are listed at the end.
 
 ODIN is the CPU card of the RetroCore ND-100 family: the ND-120 CPU (the 3202D board,
 reconstructed in Verilog in the `nd-120` repo) in an FPGA, on a card that plugs into the
