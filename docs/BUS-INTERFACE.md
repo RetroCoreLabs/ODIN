@@ -257,9 +257,9 @@ front. Every SMD GND/+3V3 pad has its own via into its plane.
   and a stand-in Tang Nano 20K model (`3d/Tang_Nano_20K.step`, source
   `3d/src/Tang_Nano_20K.FCStd`): board, headers, USB-C and FPGA as boxes, for fit checks only.
 
-Not yet checked: the Tang row spacing (20.32 mm assumed, measure it), the SW1 and J4 land
-patterns against their datasheets, and whether anything on the Tang's underside clashes with
-the parts under it (about 11 mm of clearance above ODIN's top side).
+Not yet checked: the Tang row spacing (20.32 mm assumed, measure it), and whether anything on
+the Tang's underside clashes with the parts under it (about 11 mm of clearance above ODIN's top
+side). The SW1 and J4 land patterns are checked against their datasheets (section 7).
 
 ![ODIN rev1 PCB, 3D](images/odin-rev1-3d-iso.png)
 
@@ -304,14 +304,26 @@ half (A8-15, B8-15) to GND. Every part except the test pad TP1 has a footprint a
 | R33, C21 | 10 k 0603, 10 nF 0603 | C25804, C57112 | POWSENSE~ pull-up and filter, as C1 on the 3202D |
 | SW1 | SHOU HAN 2.54-2P TPGT | C6331180 | LOCK / AUTO |
 | F1, D3, D1 | 2 A 1812 polyfuse, SMBJ5.0A, SS34 | C2982282, C113974, C8678 | power entry |
-| J4, F2, D2 | ZX-MX1.25-4PWT (PicoBlade), 500 mA 1206 polyfuse, SS34 | C7430470, C315893, C8678 | panel UART connector and supply |
+| J4, F2, D2 | Megastar ZX-MX1.25-4PWT (PicoBlade-compatible), 500 mA 1206 polyfuse, SS34 | C7430470, C315893, C8678 | panel UART connector and supply |
 | LED1, LED2, LED3 | 0805 green, yellow, yellow | C2297, C2296, C2296 | +5V_CARD, 3.3 V, status |
 | C1-C20, C40-C42 (C21 above) | 100 nF 0603; 22 uF and 10 uF 0805 | C14663; C45783, C15850 | decoupling and bulk |
 | TP1 | 1.5 mm test pad | - | spare Tang ball 31 |
 
-Footprints still to check against datasheets before layout: SW1
-(`Button_Switch_SMD:SW_DIP_SPSTx02_Slide_6.7x6.64mm_W8.61mm_P2.54mm_LowProfile`) and J4 (Molex
-53261 land pattern for the ZX-MX1.25 clone).
+Land patterns checked against the manufacturer drawings (LCSC datasheets):
+
+- SW1, SHOU HAN 2.54-2P TPGT (C6331180): the drawing's land is 1.1 x 2.2 mm pads at 2.54 mm
+  pitch, pad centres 8.8 mm apart; the gull-wing feet span 9.4 mm tip to tip. The KiCad
+  footprint `Button_Switch_SMD:SW_DIP_SPSTx02_Slide_6.7x6.64mm_W8.61mm_P2.54mm_LowProfile`
+  has 2.44 x 1.12 mm pads at 2.54 mm pitch, centres 8.61 mm apart: it covers the feet with
+  the same outer edge and 0.2 mm more toe-in. Kept as is. The switch is not polarised; the ON
+  side is marked on the part.
+- J4, Megastar ZX-MX1.25-4PWT (C7430470): the Molex 53261 pattern it used before does not
+  match this part (Molex: 0.8 x 1.6 mm signal pads, 2.1 x 3.0 mm tabs at 8.85 mm, 2.9 mm
+  behind the pins). Replaced by `ODIN:Megastar_ZX-MX1.25-4PWT`
+  (`hardware/kicad/rev1/footprints/ODIN.pretty`), drawn to the Megastar drawing: four 0.7 x
+  1.7 mm signal pads at 1.25 mm pitch; two 1.8 x 2.5 mm retention tabs 2.45 mm outside the end
+  pins and 2.5 mm behind the pin row. Outline and 3D model are kept from the Molex footprint
+  (same body).
 
 ## 8. What the gateware has to do (summary)
 

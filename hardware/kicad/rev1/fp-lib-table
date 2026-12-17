@@ -1,4 +1,5 @@
 (fp_lib_table
   (version 7)
   (lib (name "DIN41612_R_3x32")(type "KiCad")(uri "${KIPRJMOD}/footprints/DIN41612_R_3x32.pretty")(options "")(descr "DIN 41612 connector footprints (from LOKI)"))
+  (lib (name "ODIN")(type "KiCad")(uri "${KIPRJMOD}/footprints/ODIN.pretty")(options "")(descr "ODIN project footprints"))
 )

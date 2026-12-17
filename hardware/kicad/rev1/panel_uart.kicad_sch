@@ -2686,7 +2686,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Connector_Molex:Molex_PicoBlade_53261-0471_1x04-1MP_P1.25mm_Horizontal"
+		(property "Footprint" "ODIN:Megastar_ZX-MX1.25-4PWT"
 			(at 231.14 101.6 0)
 			(effects
 				(font

@@ -3436,7 +3436,7 @@
 		(lib_id "Connector:TestPoint")
 		(at 96.52 99.06 0)
 		(unit 1)
-		(in_bom yes)
+		(in_bom no)
 		(on_board yes)
 		(dnp no)
 		(uuid "ab9fbe59-ddc4-467d-bd04-3548e419cf13")

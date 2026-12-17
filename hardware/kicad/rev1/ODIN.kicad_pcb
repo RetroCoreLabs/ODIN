@@ -20489,11 +20489,11 @@
 			)
 		)
 	)
-	(footprint "Connector_Molex:Molex_PicoBlade_53261-0471_1x04-1MP_P1.25mm_Horizontal"
+	(footprint "ODIN:Megastar_ZX-MX1.25-4PWT"
 		(layer "F.Cu")
 		(uuid "b962f055-9954-45f6-99e1-139fd7f18bc8")
 		(at 104.5 58 -90)
-		(descr "Molex PicoBlade series connector, 53261-0471 (http://www.molex.com/pdm_docs/sd/532610271_sd.pdf), generated with kicad-footprint-generator")
+		(descr "Megastar ZX-MX1.25-4PWT (LCSC C7430470), 1.25 mm right-angle SMD wire-to-board, 4 pins + 2 solder tabs. Land pattern from the Megastar drawing ZX-MX1.25-4PWT rev 2.0: pads 0.70 x 1.70, tabs 1.80 x 2.50, tab centre 2.45 mm outside the end pin and 2.50 mm behind the pin row. Outline from Molex 53261-0471 (compatible housing).")
 		(tags "connector Molex PicoBlade horizontal")
 		(property "Reference" "J4"
 			(at 0 -4.4 270)
@@ -21052,7 +21052,7 @@
 		)
 		(pad "1" smd roundrect
 			(at -1.875 -2.4 270)
-			(size 0.8 1.6)
+			(size 0.7 1.7)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net 179 "+5V_PANEL")
@@ -21060,7 +21060,7 @@
 		)
 		(pad "2" smd roundrect
 			(at -0.625 -2.4 270)
-			(size 0.8 1.6)
+			(size 0.7 1.7)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net 181 "Net-(J4-Pin_2)")
@@ -21068,7 +21068,7 @@
 		)
 		(pad "3" smd roundrect
 			(at 0.625 -2.4 270)
-			(size 0.8 1.6)
+			(size 0.7 1.7)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net 182 "Net-(J4-Pin_3)")
@@ -21076,23 +21076,23 @@
 		)
 		(pad "4" smd roundrect
 			(at 1.875 -2.4 270)
-			(size 0.8 1.6)
+			(size 0.7 1.7)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net 2 "GND")
 			(uuid "45a7b708-708b-4993-91f2-fab2528fce63")
 		)
 		(pad "MP" smd roundrect
-			(at -4.425 0.5 270)
-			(size 2.1 3)
+			(at -4.325 0.1 270)
+			(size 1.8 2.5)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.119048)
 			(net 2 "GND")
 			(uuid "0d62a784-51a5-466a-808a-2dd380728c23")
 		)
 		(pad "MP" smd roundrect
-			(at 4.425 0.5 270)
-			(size 2.1 3)
+			(at 4.325 0.1 270)
+			(size 1.8 2.5)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.119048)
 			(net 2 "GND")
