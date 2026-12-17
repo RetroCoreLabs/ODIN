@@ -1,0 +1,17 @@
+<p align="center"><img src="assets/Odin.svg" alt="ODIN" width="420"></p>
+
+# ODIN - ND-120 CPU card for the ND-100 bus
+
+ODIN puts the ND-120 CPU (the Norsk Data 3202D board, reconstructed in Verilog in the
+`nd-120` repo) in an FPGA on a card for the ND-100 C connector. It sits in slot 1 of the
+Bifrost backplane, or of a real ND crate, and is the bus master, the bus control unit and the
+on-board memory that device cards such as LOKI use for DMA.
+
+Target: the original 39.3216 MHz CPU clock, so every bus cycle is tick-for-tick the 3202D's.
+
+Status: planning. See [docs/PLAN.md](docs/PLAN.md) for the bus interface, the FPGA choice,
+on-board memory and the decisions still open.
+
+Part of RetroCore Labs: LOKI (device card), Bifrost (backplane), ODIN (CPU card).
+
+Copyright Ronny Hansen, 2026.
