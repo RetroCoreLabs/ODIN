@@ -23,3 +23,8 @@ SW1 and J4 land patterns checked against their datasheets (J4 has its own footpr
 
 - [ ] CPU A-plug (console DB25, panel buttons, key switch) - needed for a real console and
       for start/stop with a real ND CPU card.
+- [ ] Panel protocol on J4 (TX/RX): not designed, a future extension. It has to carry the
+      buttons and key switch, the RUN lamp, the panel display updates that the microcode sends
+      to the panel processor, and possibly the clock (RTC) read. The MC68705 ROM analysis in
+      nd-120 may have to go further first. See `docs/BUS-INTERFACE.md` section 5, "Panel
+      protocol: future extension".

@@ -264,6 +264,102 @@ The convention is **3.3 V logic** (the CYD and the RCL panel board are 3.3 V). T
 the Tang's pins through the 1 k resistors to J4 with no level shifter: connect only a 3.3 V panel.
 A panel with 5 V logic needs a level shifter in between.
 
+### Panel protocol: future extension
+
+**Not designed.** The protocol on J4's TX and RX is a future extension of ODIN (Ronny Hansen,
+2026-12-20). Rev1 fixes only the hardware of the link: the connector, 3.3 V levels, the series
+resistors and the ESD protection. Nothing is decided about what the two lines carry: baud rate,
+framing, message set, which end starts an exchange, error handling. There is no gateware and no
+panel firmware for it. The only earlier decision is the kind of link: a UART (RS-485 optional)
+to a small MCU on the panel board (LOKI `docs/HARDWARE.md`, "Control panel as a separate
+board", 2026-11-27).
+
+What the protocol has to carry when it is designed:
+
+| Direction | Content | Source |
+|---|---|---|
+| panel -> ODIN | Buttons STOP, LOAD, CONTINUE, RESTART, MCL; key switch (LOCK) | LOKI panel section |
+| ODIN -> panel | RUN lamp, PANREQ handshake | LOKI panel section |
+| ODIN -> panel | **Display updates**: what the microcode and the programs write to the panel processor | Ronny Hansen, 2026-12-20 |
+| both ways | **Clock (RTC) read**, and set, if the clock is to live in the panel | Ronny Hansen, 2026-12-20: "potentially", not decided |
+
+#### How the ND-120 talks to its panel
+
+The CPU has no wires to the display. It talks to a panel processor (MC68705U3, chip 44A on the
+3202D, sheet 40) through a byte FIFO in the DGA: it writes bytes with the microcode command
+`LDPANC` (from a program: `TRR PANC`) and reads status and one answer byte with `TRA PANS`.
+The 68705 drives the display's shift registers, keeps the clock (MM58274 and a software copy)
+and samples CPU status pins for the activity bars. The nd-120 core that ODIN runs contains
+that FIFO, so the bytes are there inside the Tang; today they end in a clock-only emulation
+of the 68705 and the display part is dropped.
+
+Material in the nd-120 repository (`RetroCoreLabs/nd-120`):
+
+| What | Where |
+|---|---|
+| ROM dump of the panel processor | `Code/68705/MC68705U3_35C.BIN` |
+| Analysis of that ROM: command table, text protocol, answers, display serialisation, MM58274, CPU status sampling | `Code/68705/U3/U3-COMPLETE.MD` (its section 17 lists what it corrects in the older notes) |
+| Ghidra disassembly, draft C code, older notes | `Code/68705/U3/U3-Dissassembly.pdf`, `Code/68705/U3/u3_code/u3.c`, `Code/68705/U3/AI/` |
+| Schematic of the panel-processor circuit | `Code/68705/3202D_PANCAL_SHEET40.png` |
+| RTC datasheet | `Code/RTC/MM58274C.PDF` |
+| Clock emulation in the core, and what it leaves out | `Verilog/docs/panel-clock-68705.md`, `Verilog/CPU-BOARD-3202/circuit/PANCAL_68705_CLOCK.v` |
+| Microcode, version L (the one in the EPROMs) | `Code/Microcode/ND-120-DELILAH-L.LISTING.txt` |
+| ND-5000 panel processor (MC68705P3), panel ECO | `Code/68705/P3/`, `Code/68705/PANEL-ECO/ECO-ND-100-766.pdf` (neither read for this section) |
+
+#### What the microcode sends to the panel processor
+
+Traced 2026-12-20 in the version L listing: every microinstruction with `COMM,LDPANC`.
+Addresses are octal control-store addresses. A command byte with bit 3 set is a display
+command; the number of data bytes of each one agrees with the ROM's command table
+(U3-COMPLETE section 6).
+
+| Command byte | Routine | Data bytes | Sent when |
+|---|---|---|---|
+| 010 (0x08) | EXAM1, 002504 | 5: OCTA2, address (2), memory word (2) | display refresh, type 0: memory examine |
+| 011 (0x09) | DYTP1, 002542 | 4: register value (2), P (2) | display refresh, types 1-3: register, auxiliary register, internal register examine |
+| 012 (0x0A) | DYTP2, 002546 | 2: active levels (ACTLV) | display refresh, type 17: activity, the default; also the self-test error number (002156) |
+| 015 (0x0D) | EXM02, 001172 | 1: examine mode | MOPC E command and master clear |
+| 016 (0x0E) | LABEL, 002562 | 4: TXT1 (2), TXT2 (2) | label text (four characters) |
+| 017 (0x0F) | 002750 | 2: OCTNR | MOPC F command |
+| from the program | RPANC, 001045 | A register as 2 bytes | `TRR PANC`, among them the clock read and write (PFUNC 4-7) |
+
+- The refresh is at DISPL (002477): MOPC runs it when the console has no input waiting
+  (002427) and jumps through VECT4 (003620) on the display type. MOPC is entered from the
+  20 ms clock (002335, `IDBS,MIPANS`, bit 15 = panel present) and from a panel request (PRQ,
+  002340). Measured in the nd-120 simulation (`panel-clock-68705.md`): 0x0D at master clear,
+  then 0x0A with the ACTLV word every 20 ms.
+- Commands 013 (0x0B) and 014 (0x0C) are in the ROM's table but no microinstruction sends
+  them; a program could, with `TRR PANC`.
+- The other direction: the panel interrupt (000016) reads `IDBS,PANEL` and jumps through PANVC
+  (003760-003767), whose eight entries are STOP, MS20, PRQ, SING2, LOAD, CONT, RSTRT and MACL.
+- The clock is not read by the microcode. Programs read and set it with `TRR PANC` /
+  `TRA PANS`, PFUNC 4-7: seconds in the half-day and half-days since 1979-01-01, one byte per
+  exchange (`panel-clock-68705.md`).
+
+#### Open before the protocol can be designed
+
+- [ ] Take the ROM analysis further where the display needs it: what the 68705 shows for
+      each command (segment or character layout, the activity bars from PCR, PONI, IONI, LHIT
+      and LEV0, the examine modes), so a new panel can show the same. The ROM has been read
+      and its command table is documented; whether that is enough to redraw the display is
+      not established (Ronny Hansen, 2026-12-20: the ROM code may need more analysis).
+- [ ] Check the routine-to-command table above against the ROM handlers byte by byte. The
+      byte counts agree; the meaning of each byte comes from the microcode labels and
+      comments only.
+- [ ] Decide where the 68705's work is done: in the Tang (the link carries finished display
+      content) or in the panel MCU (the link carries the FIFO bytes and the `TRA PANS`
+      answers, and the panel MCU does what the 68705 did).
+- [ ] Decide where the clock lives: in the Tang as now (starts at 1979-01-01 at every
+      power-up, no host preset yet) or in the panel with a battery-backed RTC, read over the
+      link.
+- [ ] The CPU status that the 68705 samples on its own pins (PCR, PONI, IONI, LHIT, LEV0)
+      does not pass through the FIFO; the gateware has to send it if the bars are wanted.
+- [ ] Buttons and key switch: the link's messages have to end in the same microcode entries
+      as the real lines (PANVC above), and LOCK has to gate them (SW1, section 1).
+
+Not checked for this section: the P3 panel code, the panel ECO, the older notes under
+`Code/68705/U3/AI/`, and the version K listing.
+
 ## 6. Mechanics
 
 Same outline and C-connector position as LOKI (99.8 x 98.46 mm, HCTL right-angle male DIN41612
