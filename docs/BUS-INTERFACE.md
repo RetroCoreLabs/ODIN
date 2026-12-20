@@ -200,6 +200,48 @@ ND pin lists put BMEM~ on c20 (c28 is +12 V). ODIN follows c20.
   hysteresis.
 - No termination or pull-ups on the bus lines: Bifrost terminates every line at both ends.
 
+### Level conversion: no Tang pin on the bus
+
+Rule (Ronny Hansen, 2026-12-20): the Tang's pins are 3.3 V and are never connected directly to the
+5 V ND-100 bus. As on LOKI, every signal passes through a chip between the two.
+
+Checked on 2026-12-20 against the netlist exported from `ODIN.kicad_sch` (KiCad 9 CLI), for every
+pin of the bus connector J1 and of the Tang sockets J2 and J3:
+
+- **No shared net.** The only net that holds both a Tang socket pin and a bus pin is GND.
+- **Nothing on 5 V drives a Tang pin.** U1-U14, U17 and U18 are on +3V3, the Tang's own 3.3 V.
+  U15 is the only logic chip on +5V_CARD, and the Tang signals are on its inputs only.
+- **All 52 bus signal pins end in a chip or a MOSFET** (the three POWSENSE~ pins are one net):
+
+| Bus lines | Pins | Between the Tang and the bus |
+|---|---|---|
+| BD0-23 | 24 | 74LVT16245B out (U4, U5), 74LVC574A in (U6-U8) |
+| BAPR~, BDAP~, BDRY~, BINPUT~ | 4 | DMG1012T drain out, 74LVC14A in (U12) |
+| BIOXE~, BMEM~, SEMRQ~ | 3 | DMG1012T drain out, 74LVC541A in |
+| BREF~, RUN~, BINACK~, BMCL~, BERROR~ | 5 | DMG1012T drain out, not read back |
+| BREQ~ | 1 | 74LVC14A in (U12) |
+| BINT10-13~, BINT15~, BPARERR~, LOAD~, RESTART~, CONTINUE~, STOP~, POWSENSE~ | 13 | 74LVC541A in (U13, U14) |
+| OUTIDENT~, OUTGRANT~ | 2 | 74AHCT125 on +5V_CARD out (U15) |
+
+- **The 5 V pull-ups stay on the bus side.** RN1, RN2 and R33 (10 k to +5V_CARD) are on bus lines
+  that reach only 74LVC541A inputs.
+- **Resistors on Tang nets go to +3V3 or GND**: the pull-ups R13-R23 and the pull-down R24. The
+  two exceptions are the panel UART series resistors R28 and R29 (section 5), which are not on
+  the bus.
+- The MOSFET gates are driven at 3.3 V; only the drains are on the bus.
+
+The 5 V tolerance of the LVC and LVT inputs is as given under "Drive and receive"; the datasheets
+were not read again for this check.
+
+Two places where a Tang pin meets something that is not a 3.3 V chip, neither of them the bus:
+the Tang's 5 V supply pin, fed from +5V_CARD through D1 (section 4), and the panel UART
+(section 5).
+
+One effect of the boundary at U15: its inputs are pulled up to the Tang's 3.3 V (R22, R23) while
+the chip runs on +5V_CARD. With +5 V present and 3.3 V absent (the moment before the Tang's
+regulator is up, or no Tang fitted) both inputs are low, and OUTIDENT~ and OUTGRANT~ are driven
+low, that is asserted. Not measured.
+
 ## 4. Power
 
 - **+5 V from the bus** (a2-c2, a31-c31) -> F1 (2 A polyfuse) -> +5V_CARD, with an SMBJ5.0A TVS.
@@ -217,6 +259,10 @@ RCL connector convention (LOKI `docs/HARDWARE.md`, "UART / console - CYD P1 pino
 1.25 mm PicoBlade, pin 1 5 V out (500 mA polyfuse + Schottky), pin 2 TX, pin 3 RX, pin 4 GND,
 1 k in series on TX and RX, USBLC6-2SC6 TVS. ODIN is the host card and swaps TX/RX in RTL if
 needed.
+
+The convention is **3.3 V logic** (the CYD and the RCL panel board are 3.3 V). TX and RX go from
+the Tang's pins through the 1 k resistors to J4 with no level shifter: connect only a 3.3 V panel.
+A panel with 5 V logic needs a level shifter in between.
 
 ## 6. Mechanics
 
