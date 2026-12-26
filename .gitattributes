@@ -1,0 +1,4 @@
+# GitHub's language bar: the docs-site build script and the generated interactive BOM are not
+# what this repository is about (KiCad hardware and its documents).
+docs-site/** linguist-vendored
+docs/hardware/*.html linguist-documentation
