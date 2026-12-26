@@ -13,6 +13,8 @@ filled from the current layout; KiCad's design rules check with schematic parity
 | `design-rules-check.json` | KiCad's DRC report of the board the files were made from |
 
 Interactive BOM: [docs/hardware/odin-rev1-ibom.html](../../../../docs/hardware/odin-rev1-ibom.html).
+Cost: JLCPCB quoted $198.79 for five assembled boards, without the Tang Nano 20K
+([docs/COST.md](../../../../docs/COST.md)).
 
 ## Order settings
 

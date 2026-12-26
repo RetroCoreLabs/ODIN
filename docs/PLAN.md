@@ -190,6 +190,9 @@ B is the cheaper alternative if the SRAM price or stock is a problem; it costs R
 
 ## 7. Cost estimates (5 boards, JLCPCB, 2026-12-17)
 
+**Superseded for rev1 by JLCPCB's real quote:** $198.79 for five assembled boards without the Tang
+Nano 20K, in [COST.md](COST.md). The estimates below are the planning figures for all options.
+
 Part prices are JLCPCB's 1-piece prices on 2026-12-17. PCB and assembly figures are
 **estimates**: the bare-board prices are guesses for a LOKI-sized card (about 160 x 100 mm)
 until JLCPCB's instant quote is run on a real outline, and module prices are AliExpress
