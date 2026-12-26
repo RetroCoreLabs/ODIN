@@ -12,6 +12,13 @@ The 40 MHz target of [PLAN.md](PLAN.md) is not reachable on the Tang (Fmax about
 the bring-up board for the bus interface; the electrical design carries over to a later board
 with an Artix-7 on it.
 
+**github.io:** the documents of the repository are published at
+<https://retrocorelabs.github.io/ODIN/> by `.github/workflows/docs.yml` on every push to `main`
+(MkDocs, set up in `docs-site/`). The interactive BOM is at
+<https://retrocorelabs.github.io/ODIN/docs/hardware/odin-rev1-ibom.html>; the files for JLCPCB
+(gerbers, BOM, placement) are listed in the
+[manufacturing README](../hardware/kicad/rev1/ODIN-manufacturing/README.md).
+
 ## 1. The pin problem and how it is solved
 
 The Tang's two 20-pin headers expose **34 FPGA pins** (Sipeed datasheet: "2x20P 2.54 mm DIP pin
