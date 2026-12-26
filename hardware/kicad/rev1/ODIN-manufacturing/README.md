@@ -19,14 +19,16 @@ Upload the zip that is here now.
 | `design-rules-check.json` | KiCad's DRC report of the board the files were made from |
 
 Interactive BOM: [docs/hardware/odin-rev1-ibom.html](../../../../docs/hardware/odin-rev1-ibom.html).
-Cost: JLCPCB quoted $198.79 for five assembled boards, without the Tang Nano 20K
+Cost: JLCPCB quoted $146.03 for five assembled boards (green mask, Economic PCBA), without the
+Tang Nano 20K
 ([docs/COST.md](../../../../docs/COST.md)).
 
 ## Order settings
 
 - **4 layers**, **99.8 x 98.46 mm**, FR-4, 1.6 mm, 1 oz outer copper (inner 0.5 oz is JLCPCB's default
-  and enough: In1 is GND, In2 is +3V3). Any solder-mask colour. HASL or ENIG.
-- Assembly: top side only (every part is on the top).
+  and enough: In1 is GND, In2 is +3V3). **Green** solder mask: it keeps the order in Economic PCBA ($146.03 for five; another colour
+  moves it to Standard PCBA, $198.79). HASL or ENIG.
+- Assembly: **Economic PCBA**, top side only (every part is on the top).
 - Through-hole parts JLCPCB will charge extra for: J1 (ND-100 C connector, DIN 41612 3x32) and
   J2/J3 (the Tang's two 1x20 sockets). Leaving them out and soldering them yourself is cheaper.
 - The Tang Nano 20K itself is not in the BOM: buy it and plug it into J2/J3.

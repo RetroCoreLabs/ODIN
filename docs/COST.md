@@ -1,17 +1,21 @@
 # What an ODIN rev1 card costs to make
 
 JLCPCB's own quote, read from its order page on 2026-12-26, for **five boards** with JLCPCB fitting
-every part in the BOM. All sums are US dollars. **The Tang Nano 20K is not included**: it is bought
-separately and plugged into J2/J3. Shipping, customs and tax are not included either.
+every part in the BOM: **$146.03**, green solder mask, Economic PCBA. All sums are US dollars.
+**The Tang Nano 20K is not included**: it is bought separately and plugged into J2/J3. Shipping,
+customs and tax are not included either.
 
-![JLCPCB quote for ODIN rev1, 5 boards](images/odin-rev1-jlcpcb-quote.png)
+![JLCPCB quote for ODIN rev1, 5 boards, green, Economic PCBA](images/odin-rev1-jlcpcb-quote.png)
 
 | What | 5 boards | Per board |
 |---|---|---|
-| Bare boards, 99.8 x 98.46 mm, 4 layers, 1.6 mm | 39.70 | 7.94 |
-| Assembly and parts, Standard PCBA | 159.09 | 31.82 |
-| **Total, without the Tang Nano 20K** | **198.79** | **39.76** |
+| Bare boards, 99.8 x 98.46 mm, 4 layers, 1.6 mm, green | 8.00 | 1.60 |
+| Assembly and parts, Economic PCBA | 138.03 | 27.61 |
+| **Total, without the Tang Nano 20K** | **146.03** | **29.21** |
 | Tang Nano 20K, one per card (not in the quote, about 27 each, PLAN.md estimate) | about 135 | about 27 |
+
+**Order with a green solder mask.** With another colour JLCPCB moves the 4-layer board to Standard
+PCBA and the same five boards cost $198.79 (below).
 
 ## The quote, line by line
 
@@ -19,44 +23,46 @@ Upload: `hardware/kicad/rev1/ODIN-manufacturing/ODIN-gerbers.zip`, `bom-jlcpcb.c
 
 | PCB | USD for 5 boards |
 |---|---|
-| Engineering fee | 25.00 |
 | Via covering | 0.00 |
-| Solder-mask colour | 8.00 |
-| Board | 6.70 |
-| **PCB price** | **39.70** |
+| Special offer (green, 4 layers) | 8.00 |
+| **PCB price** | **8.00** |
 
-| Standard PCBA | USD for 5 boards |
+| Economic PCBA | USD for 5 boards |
 |---|---|
-| Setup fee | 25.75 |
-| Stencil | 8.27 |
+| Setup fee | 8.24 |
+| Stencil | 1.55 |
 | Panel | 0.00 |
 | Large size | 0.00 |
-| Components (27 items) | 65.78 |
-| Feeders loading fee | 38.75 |
-| SMT assembly | 5.20 |
+| Components (27 items) | 64.44 |
+| Extended components fee (16 extended part numbers) | 43.26 |
+| SMT assembly | 4.80 |
 | Hand-soldering labour fee | 3.61 |
 | Manual assembly (the through-hole J1, J2, J3) | 11.22 |
-| Packaging fee | 0.51 |
-| **Standard PCBA price** | **159.09** |
+| Nitrogen reflow soldering | 0.91 |
+| **Economic PCBA price** | **138.03** |
 
-Build time in the quote: PCB 3 days, assembly 5-6 days (no extra charge). Faster assembly costs
-49.63 (4-5 days) or 99.25 (3-4 days) more.
+Build time in the quote: PCB 3 days, assembly 3-4 days, no extra charge.
 
 ## Where the money goes
 
-- **Parts, 65.78** (13.16 per board), 101 parts on 27 BOM lines.
-- **Fees that do not grow with the number of boards, about 98**: engineering fee 25.00, setup 25.75,
-  stencil 8.27 and the feeder fee 38.75 (1.55 for each of the 25 part numbers placed by machine). Ten
-  boards would cost much less than twice as much.
-- **Solder-mask colour, 8.00**: the colour chosen on the order page costs extra; the default green
-  does not.
+- **Parts, 64.44** (12.89 per board), 101 parts on 27 BOM lines.
+- **Extended-part fees, 43.26**: 16 of the 27 BOM lines are extended parts (the logic chips, MOSFETs,
+  connectors, D3, F1, F2, SW1). This fee is per part number and order, not per board, so it is the
+  same for 5 or 50 boards.
 - **Through-hole parts, 14.83** (manual assembly 11.22 + hand-soldering labour 3.61): the C connector
   J1 and the two Tang sockets J2/J3. Leaving them out of the assembly and soldering them yourself
   saves this.
+- **Setup and stencil, 9.79.**
+
+## The same order with Standard PCBA (other solder-mask colour)
+
+The first quote, with a non-green mask, came out at **$198.79**: PCB 39.70 (engineering fee 25.00,
+colour 8.00, board 6.70) and Standard PCBA 159.09 (setup 25.75, stencil 8.27, components 65.78,
+feeder loading 38.75, SMT 5.20, hand-soldering 3.61, manual assembly 11.22, packaging 0.51).
+Screenshot: [images/odin-rev1-jlcpcb-quote-standard-pcba.png](images/odin-rev1-jlcpcb-quote-standard-pcba.png).
 
 ## Notes
 
-- 4-layer boards are assembled as Standard PCBA only.
 - U4/U5, the 74LVT16245B (C458772), had 24 in stock on 2026-12-26; five boards need 10. If the stock
   is gone when ordering, pre-order it in JLCPCB's parts manager. See
   [ODIN-manufacturing/README.md](../hardware/kicad/rev1/ODIN-manufacturing/README.md).
