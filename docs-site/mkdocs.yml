@@ -1,0 +1,95 @@
+# Documentation site, https://retrocorelabs.github.io/ODIN/
+#
+# Tool: MkDocs + Material, as the RetroCore Labs standard asks for a repository whose documents
+# are guides and hardware notes with no generated API reference (repo-standards,
+# standards/DOCS-SITE.md, section 1 rule 4). Same setup as NDInsight.
+#
+# Layout A: the repository IS the docs folder. Every README and note in the tree becomes a page,
+# nothing is copied, and the page tree on the left is made from the folders. docs_dir is the
+# repository root, so this file sits in a subfolder and the site must be built OUTSIDE the checkout:
+#   mkdocs build --strict -f docs-site/mkdocs.yml -d <folder outside the repository>
+site_name: ODIN
+site_description: ND-120 CPU card for the ND-100 bus, on a Tang Nano 20K FPGA
+site_url: https://retrocorelabs.github.io/ODIN/
+repo_url: https://github.com/RetroCoreLabs/ODIN
+repo_name: RetroCoreLabs/ODIN
+edit_uri: blob/main/
+
+docs_dir: ..
+
+theme:
+  name: material
+  # Adds the RetroCore Labs logo to the header (overrides/main.html), relative to this file.
+  custom_dir: overrides
+  # The repository's own icon, paths relative to docs_dir.
+  logo: assets/Odin-Emblem.svg
+  favicon: assets/Odin-Emblem.svg
+  icon:
+    repo: fontawesome/brands/github
+  palette:
+    - media: "(prefers-color-scheme)"
+      toggle: {icon: material/brightness-auto, name: Switch to light mode}
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      toggle: {icon: material/brightness-7, name: Switch to dark mode}
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      toggle: {icon: material/brightness-4, name: Switch to system preference}
+  features:
+    - navigation.indexes
+    # a small site: show the whole page tree open, not folded sections
+    - navigation.expand
+    - navigation.path
+    - navigation.top
+    - navigation.footer
+    - search.suggest
+    - search.highlight
+    - toc.follow
+    - content.code.copy
+
+plugins:
+  - search
+
+# Link rewriting, GitHub alert boxes, the folded page tree and the old addresses: see hooks.py.
+hooks:
+  - hooks.py
+
+markdown_extensions:
+  - toc:
+      permalink: true
+      slugify: !!python/object/apply:pymdownx.slugs.slugify {kwds: {case: lower}}
+  - tables
+  - attr_list
+  - md_in_html
+  - admonition
+  - footnotes
+  - def_list
+  - pymdownx.details
+  - pymdownx.superfences
+  - pymdownx.highlight
+  - pymdownx.tabbed
+  - mdx_truly_sane_lists:
+      nested_indent: 2
+
+extra:
+  # The icon is drawn in black; show it white on the coloured header (overrides/main.html).
+  logo_white: true
+
+validation:
+  links:
+    not_found: warn
+    absolute_links: warn
+    unrecognized_links: warn
+
+# What is NOT on the site. Links to these files go to GitHub (hooks.py).
+exclude_docs: |
+  .git/
+  .github/
+  docs-site/
+  # the KiCad project: only what a reader downloads is on the site
+  /hardware/kicad/rev1/*
+  !/hardware/kicad/rev1/ODIN-manufacturing/
+  /hardware/kicad/rev1/ODIN-manufacturing/gerbers/
+  *.json
+  *.py
+  *.FCBak
