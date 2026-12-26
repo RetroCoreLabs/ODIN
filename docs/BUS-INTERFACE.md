@@ -398,7 +398,9 @@ front. Every SMD GND/+3V3 pad has its own via into its plane.
   TO THE LEFT EDGE"); logo and copyright on the back.
 - 3D: `hardware/kicad/rev1/3d/ODIN-rev1.step` (whole board), the DIN connector model from LOKI,
   and a stand-in Tang Nano 20K model (`3d/Tang_Nano_20K.step`, source
-  `3d/src/Tang_Nano_20K.FCStd`): board, headers, USB-C and FPGA as boxes, for fit checks only.
+  `3d/src/Tang_Nano_20K.FCStd`): boxes placed from Sipeed's assembly drawing v3850 - USB-C and
+  buttons S1/S2 at one end, HDMI at the other, FPGA, BL616, FPC connector, LEDs, the microSD slot
+  underneath and the 2 x 20 header pins; for fit checks only. Part positions are in its Params sheet.
 
 Checked 2026-12-26: the Tang row spacing is 20.32 mm (Sipeed's dimension drawing), and the
 tallest parts under the Tang are 1.75 mm against 8.5 mm sockets (TODO.md). The SW1 and J4 land patterns are checked against their datasheets (section 7).
