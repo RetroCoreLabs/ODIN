@@ -12,6 +12,7 @@
 on a card that plugs into slot 1 of a real ND crate or of the [Bifrost](https://github.com/RetroCoreLabs/Bifrost)
 backplane.**
 
+[![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE)
 [![Docs site](https://img.shields.io/badge/docs-retrocorelabs.github.io%2FODIN-1f6feb)](https://retrocorelabs.github.io/ODIN/)
 [![Board: rev1](https://img.shields.io/badge/board-rev1%20ready%20to%20order-2ea043)](hardware/kicad/rev1/ODIN-manufacturing/README.md)
 [![KiCad 9](https://img.shields.io/badge/KiCad-9-314cb0)](hardware/kicad/rev1/)
@@ -160,4 +161,7 @@ python -m venv ../odin-site-venv
 
 On Windows the two programs are in `..\odin-site-venv\Scripts\`.
 
-Copyright Ronny Hansen, 2026.
+## Licence
+
+MIT - see [LICENSE](LICENSE). Copyright Ronny Hansen, 2026. Third-party files keep their own
+licences: the DIN 41612 connector model `hardware/kicad/rev1/3d/5650473-5.stp` is TE Connectivity's.
