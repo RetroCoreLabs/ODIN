@@ -32,7 +32,7 @@ SW1 and J4 land patterns checked against their datasheets (J4 has its own footpr
 - [ ] Panel protocol on J4 (TX/RX): not designed, a future extension. It has to carry the
       buttons and key switch, the RUN lamp, the panel display updates that the microcode sends
       to the panel processor, and possibly the clock (RTC) read. The MC68705 ROM analysis in
-      nd-120 may have to go further first. See `docs/BUS-INTERFACE.md` section 5, "Panel
+      [nd-120](https://github.com/RetroCoreLabs/nd-120) may have to go further first. See `docs/BUS-INTERFACE.md` section 5, "Panel
       protocol: future extension".
 
 ## Rev 2
@@ -43,7 +43,7 @@ SW1 and J4 land patterns checked against their datasheets (J4 has its own footpr
     ZX-MX1.25-4PWT, and the CYD's P1). Search "MX1.25 4 pin double-ended cable 30cm"; "JST 1.25
     4P" listings are usually the same connector.
   - **Straight, pin 1 to pin 1**: 1 VIN 5 V, 2 TX, 3 RX, 4 GND on both ends (RCL CYD P1
-    convention, LOKI `docs/HARDWARE.md`). TX meets TX; ODIN swaps TX/RX in the gateware, the CYD
+    convention, [LOKI `docs/HARDWARE.md`](https://github.com/RetroCoreLabs/LOKI/blob/main/docs/HARDWARE.md)). TX meets TX; ODIN swaps TX/RX in the gateware, the CYD
     does not. No crossover in the cable.
   - **Check with a meter before plugging in**: 1-1, 2-2, 3-3, 4-4. Shops sell "same direction"
     and "reverse direction" versions and do not use the words consistently. A reversed cable
@@ -54,5 +54,5 @@ SW1 and J4 land patterns checked against their datasheets (J4 has its own footpr
     0.4 V) the CYD gets about 4.5 V. Up to 1 m works for the 115200 baud link but drops the
     CYD's supply to about 4.4 V (marginal for its 3.3 V regulator): use 26 AWG for long cables,
     or power the CYD from its own USB and leave pin 1 open (its USB then shares the RX line, see
-    nd-120 `Code/68705/CYD/README.md`).
+    [nd-120 `Code/68705/CYD/README.md`](https://github.com/RetroCoreLabs/nd-120/blob/main/Code/68705/CYD/README.md)).
   - Sure way to get 1-to-1: two single-ended MX1.25 4-pin pigtails spliced wire for wire.

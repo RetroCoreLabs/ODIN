@@ -3,7 +3,7 @@
 Status: specification for the rev1 schematic, 2026-12-17.
 
 ODIN rev1 is a carrier for a **Sipeed Tang Nano 20K** that turns it into an ND-120 CPU card for
-slot 1 of an ND-100 bus (Bifrost or a real crate, C connector only). The Tang runs the nd-120
+slot 1 of an ND-100 bus ([Bifrost](https://github.com/RetroCoreLabs/Bifrost) or a real crate, C connector only). The Tang runs the [nd-120](https://github.com/RetroCoreLabs/nd-120)
 core (SINTRAN boots on it at 20.25 MHz today). The board carries the bus drivers and receivers;
 everything else - the CPU, its on-board memory (the Tang's SDRAM), storage (the Tang's microSD)
 and the console (the Tang's USB-UART) - stays on the Tang.
@@ -23,7 +23,7 @@ with an Artix-7 on it.
 
 The Tang's two 20-pin headers expose **34 FPGA pins** (Sipeed datasheet: "2x20P 2.54 mm DIP pin
 headers with 34 free IOs"). A CPU card needs about 60 bus signals (PLAN.md section 1). ODIN uses
-the architecture LOKI already proved: an 8-bit internal bus **DBUS0-7** with latches and buffers
+the architecture [LOKI](https://github.com/RetroCoreLabs/LOKI) already proved: an 8-bit internal bus **DBUS0-7** with latches and buffers
 hanging off it, plus direct pins only for the strobes that must react within one bus tick.
 
 The latches and buffers are not given a pin each. A 3-bit port address **PA0-2** with a read
@@ -104,7 +104,7 @@ Both are read by the gateware; neither touches the bus.
 
 ## 2. Tang Nano 20K pin map
 
-Header positions from the rig wiring (`nd-120/Verilog/fpga/tang-nano-20k/rig/wiredef.json`),
+Header positions from the rig wiring ([`nd-120/Verilog/fpga/tang-nano-20k/rig/wiredef.json`](https://github.com/RetroCoreLabs/nd-120/blob/main/Verilog/fpga/tang-nano-20k/rig/wiredef.json)),
 balls from the Sipeed pin sheet. Left header = J6 on the Tang, right header = J5, USB at the top.
 During configuration the Tang's pins float; every strobe and enable on ODIN has a 10 k pull-up
 to 3.3 V (R13-R23) and CAP_STROBE a 10 k pull-down (R24), so nothing is driven or clocked until
@@ -187,7 +187,7 @@ C-connector pins from the Bifrost netlist (which follows ND's documents):
 | GND | a1-c1, a11-c11, a24-c24, a32-c32 | ground |
 | Not connected | PA0-3 (c13, a13, c14, a14), INCONTR/INIDENT/INGRANT (a21-a23; the CPU heads every chain), OUTCONTR (c21), BLANK (b17), BCRQ (b22), BMINH (b23), +5V standby, +/-15 V, +12 V, AN_RET | |
 
-Note: `nd-120/Verilog/docs/nd-bus-interface-3202d.md` gives BMEM~ as C28; Bifrost, LOKI and the
+Note: [`nd-120/Verilog/docs/nd-bus-interface-3202d.md`](https://github.com/RetroCoreLabs/nd-120/blob/main/Verilog/docs/nd-bus-interface-3202d.md) gives BMEM~ as C28; Bifrost, LOKI and the
 ND pin lists put BMEM~ on c20 (c28 is +12 V). ODIN follows c20.
 
 ### Drive and receive (unchanged from LOKI's drive review)
@@ -262,7 +262,7 @@ low, that is asserted. Not measured.
 
 ## 5. Control-panel UART
 
-RCL connector convention (LOKI `docs/HARDWARE.md`, "UART / console - CYD P1 pinout"): 4-pin
+RCL connector convention ([LOKI `docs/HARDWARE.md`](https://github.com/RetroCoreLabs/LOKI/blob/main/docs/HARDWARE.md), "UART / console - CYD P1 pinout"): 4-pin
 1.25 mm PicoBlade, pin 1 5 V out (500 mA polyfuse + Schottky), pin 2 TX, pin 3 RX, pin 4 GND,
 1 k in series on TX and RX, USBLC6-2SC6 TVS. ODIN is the host card and swaps TX/RX in RTL if
 needed.
@@ -278,7 +278,7 @@ A panel with 5 V logic needs a level shifter in between.
 resistors and the ESD protection. Nothing is decided about what the two lines carry: baud rate,
 framing, message set, which end starts an exchange, error handling. There is no gateware and no
 panel firmware for it. The only earlier decision is the kind of link: a UART (RS-485 optional)
-to a small MCU on the panel board (LOKI `docs/HARDWARE.md`, "Control panel as a separate
+to a small MCU on the panel board ([LOKI `docs/HARDWARE.md`](https://github.com/RetroCoreLabs/LOKI/blob/main/docs/HARDWARE.md), "Control panel as a separate
 board", 2026-11-27).
 
 What the protocol has to carry when it is designed:
@@ -300,7 +300,7 @@ and samples CPU status pins for the activity bars. The nd-120 core that ODIN run
 that FIFO, so the bytes are there inside the Tang; today they end in a clock-only emulation
 of the 68705 and the display part is dropped.
 
-Material in the nd-120 repository (`RetroCoreLabs/nd-120`):
+Material in the nd-120 repository ([`RetroCoreLabs/nd-120`](https://github.com/RetroCoreLabs/nd-120)):
 
 | What | Where |
 |---|---|

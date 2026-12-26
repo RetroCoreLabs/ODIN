@@ -4,22 +4,22 @@ Status: research and planning, 2026-12-17. The rev1 (Tang Nano 20K) schematic is
 [BUS-INTERFACE.md](BUS-INTERFACE.md). Decisions still open are listed at the end.
 
 ODIN is the CPU card of the RetroCore ND-100 family: the ND-120 CPU (the 3202D board,
-reconstructed in Verilog in the `nd-120` repo) in an FPGA, on a card that plugs into the
-ND-100 C connector of slot 1 - on Bifrost, or in a real ND crate. It is the opposite of LOKI:
+reconstructed in Verilog in the [`nd-120`](https://github.com/RetroCoreLabs/nd-120) repo) in an FPGA, on a card that plugs into the
+ND-100 C connector of slot 1 - on [Bifrost](https://github.com/RetroCoreLabs/Bifrost), or in a real ND crate. It is the opposite of [LOKI](https://github.com/RetroCoreLabs/LOKI):
 LOKI is a device on the bus, ODIN is the bus master, the bus control unit (BCU) and the
 on-board memory that device cards DMA into.
 
 Sources used (all local):
 
-- `nd-120/Verilog/docs/nd-bus-interface-3202d.md` - every C-plug signal of the 3202D, from
+- [`nd-120/Verilog/docs/nd-bus-interface-3202d.md`](https://github.com/RetroCoreLabs/nd-120/blob/main/Verilog/docs/nd-bus-interface-3202d.md) - every C-plug signal of the 3202D, from
   the RTL (READ/PROBE/DOC tags as in that file).
-- `nd-120/Verilog/docs/bus-timing-vs-clock-analysis.md` - bus timing in ticks of the CPU
+- [`nd-120/Verilog/docs/bus-timing-vs-clock-analysis.md`](https://github.com/RetroCoreLabs/nd-120/blob/main/Verilog/docs/bus-timing-vs-clock-analysis.md) - bus timing in ticks of the CPU
   clock.
-- `nd-120/Verilog/fpga/README.md` and `nexys4ddr/timing-analysis/TIMING_CLOSURE_REPORT.md` -
+- [`nd-120/Verilog/fpga/README.md`](https://github.com/RetroCoreLabs/nd-120/blob/main/Verilog/fpga/README.md) and [`nexys4ddr/timing-analysis/TIMING_CLOSURE_REPORT.md`](https://github.com/RetroCoreLabs/nd-120/blob/main/Verilog/fpga/nexys4ddr/timing-analysis/TIMING_CLOSURE_REPORT.md) -
   measured CPU clock ceilings per FPGA.
-- `nd-120/Verilog/docs/cga-idb-loop-timing.md` - the combinational loop that limits timing.
-- LOKI `docs/BUS-INTERFACE-HW.md` - the drive review (49 mA / 39 mA) and the parts chosen.
-- Bifrost `docs/DESIGN.md` - the termination this card drives into.
+- [`nd-120/Verilog/docs/cga-idb-loop-timing.md`](https://github.com/RetroCoreLabs/nd-120/blob/main/Verilog/docs/cga-idb-loop-timing.md) - the combinational loop that limits timing.
+- [LOKI `docs/BUS-INTERFACE-HW.md`](https://github.com/RetroCoreLabs/LOKI/blob/main/docs/BUS-INTERFACE-HW.md) - the drive review (49 mA / 39 mA) and the parts chosen.
+- [Bifrost `docs/DESIGN.md`](https://github.com/RetroCoreLabs/Bifrost/blob/main/docs/DESIGN.md) - the termination this card drives into.
 
 ## 1. What the 3202D does on the C plug
 
@@ -95,7 +95,7 @@ decode, ALU, TRAP, PALs and MIC to the register-file clock-enables, about 30 log
 with no register in between. Only a pipeline would break it, which would cost
 cycle-faithfulness. So the question is purely how fast a fabric runs 30 levels.
 
-Measured in the nd-120 repo (`Verilog/fpga/README.md`):
+Measured in the nd-120 repo ([`Verilog/fpga/README.md`](https://github.com/RetroCoreLabs/nd-120/blob/main/Verilog/fpga/README.md)):
 
 | Fabric | Measured | On silicon |
 |---|---|---|

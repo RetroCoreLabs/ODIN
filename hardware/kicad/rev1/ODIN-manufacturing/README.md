@@ -98,7 +98,7 @@ Already right: every resistor and capacitor, D1-D3, F1, F2.
 The check cannot settle **LED1 (C2297), LED2 and LED3 (C2296)**: they sit on their pads, but JLCPCB's
 pin 1 lands on the board's pin 2. JLCPCB's footprint for both is `LED0805-R-RD`, which numbers its
 pads the other way round: its pad 2 is the cathode (the chamfered end of its outline). On ODIN pad 1 is
-the cathode, on GND, so the cathode lands right. TDV2USB and Bifrost use the same two LEDs.
+the cathode, on GND, so the cathode lands right. [TDV2USB](https://github.com/RetroCoreLabs/TDV2USB) and [Bifrost](https://github.com/RetroCoreLabs/Bifrost) use the same two LEDs.
 
 ## Check in JLCPCB's placement preview before paying
 
