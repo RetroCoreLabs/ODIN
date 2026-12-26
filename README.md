@@ -26,6 +26,9 @@ See [docs/BUS-INTERFACE.md](docs/BUS-INTERFACE.md) for the bus interface spec an
 
 ![ODIN rev1 schematic, bus control sheet](docs/images/odin-rev1-schematic.png)
 
+Documentation site: <https://retrocorelabs.github.io/ODIN/> (search, page tree, every document of this
+repository; built by `.github/workflows/docs.yml` on every push to `main`).
+
 Part of RetroCore Labs: LOKI (device card), Bifrost (backplane), ODIN (CPU card).
 
 Copyright Ronny Hansen, 2026.
