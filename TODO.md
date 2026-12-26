@@ -34,3 +34,25 @@ SW1 and J4 land patterns checked against their datasheets (J4 has its own footpr
       to the panel processor, and possibly the clock (RTC) read. The MC68705 ROM analysis in
       nd-120 may have to go further first. See `docs/BUS-INTERFACE.md` section 5, "Panel
       protocol: future extension".
+
+## Rev 2
+
+- [ ] **Cable from J4 (panel UART) to the CYD's P1.** Not a board change; buy or make it, and
+      describe it in `docs/BUS-INTERFACE.md` section 5.
+  - Both ends: 4-pin 1.25 mm housing, MX1.25 / PicoBlade-compatible (fits J4, Megastar
+    ZX-MX1.25-4PWT, and the CYD's P1). Search "MX1.25 4 pin double-ended cable 30cm"; "JST 1.25
+    4P" listings are usually the same connector.
+  - **Straight, pin 1 to pin 1**: 1 VIN 5 V, 2 TX, 3 RX, 4 GND on both ends (RCL CYD P1
+    convention, LOKI `docs/HARDWARE.md`). TX meets TX; ODIN swaps TX/RX in the gateware, the CYD
+    does not. No crossover in the cable.
+  - **Check with a meter before plugging in**: 1-1, 2-2, 3-3, 4-4. Shops sell "same direction"
+    and "reverse direction" versions and do not use the words consistently. A reversed cable
+    (1 to 4) puts ODIN's 5 V on the CYD's GND. Molex 15134 ready-made PicoBlade cables are
+    mirrored (1 to 4) and are not suitable.
+  - Length **25-30 cm preferred** (standard ready-made length). 28 AWG, 0.6 m loop: about
+    0.13 ohm, 0.03 V at the CYD's estimated 250 mA; with ODIN's Schottky and polyfuse (about
+    0.4 V) the CYD gets about 4.5 V. Up to 1 m works for the 115200 baud link but drops the
+    CYD's supply to about 4.4 V (marginal for its 3.3 V regulator): use 26 AWG for long cables,
+    or power the CYD from its own USB and leave pin 1 open (its USB then shares the RX line, see
+    nd-120 `Code/68705/CYD/README.md`).
+  - Sure way to get 1-to-1: two single-ended MX1.25 4-pin pigtails spliced wire for wire.
