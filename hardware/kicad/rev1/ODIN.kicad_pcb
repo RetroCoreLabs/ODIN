@@ -26985,6 +26985,86 @@
 			)
 		)
 	)
+	(gr_line
+		(start 108.93 117.63)
+		(end 101.58 117.63)
+		(stroke
+			(width 0.15)
+			(type default)
+		)
+		(layer "F.SilkS")
+		(uuid "1ce8311d-0e23-44d2-ba87-cd8fa755d7da")
+	)
+	(gr_line
+		(start 102.2 113.16)
+		(end 104 113.16)
+		(stroke
+			(width 0.15)
+			(type default)
+		)
+		(layer "F.SilkS")
+		(uuid "31caed07-779f-4406-b1fa-85f79b10967d")
+	)
+	(gr_line
+		(start 102.2 113.16)
+		(end 102.9 112.66)
+		(stroke
+			(width 0.15)
+			(type default)
+		)
+		(layer "F.SilkS")
+		(uuid "41b8bd3e-6ccc-45c5-8df9-e733fba9cb9e")
+	)
+	(gr_line
+		(start 101.58 104.7)
+		(end 101.58 121.6)
+		(stroke
+			(width 0.15)
+			(type default)
+		)
+		(layer "F.SilkS")
+		(uuid "54f5b036-2a46-4010-a10d-53aa0595b6d1")
+	)
+	(gr_line
+		(start 101.58 108.69)
+		(end 108.93 108.69)
+		(stroke
+			(width 0.15)
+			(type default)
+		)
+		(layer "F.SilkS")
+		(uuid "a9f63553-c8ec-4bc8-a90a-41ede6ff2c24")
+	)
+	(gr_line
+		(start 102.2 113.16)
+		(end 102.9 113.66)
+		(stroke
+			(width 0.15)
+			(type default)
+		)
+		(layer "F.SilkS")
+		(uuid "ae923f91-5d1e-466a-b51d-bb65eb7fe885")
+	)
+	(gr_line
+		(start 108.93 108.69)
+		(end 108.93 117.63)
+		(stroke
+			(width 0.15)
+			(type default)
+		)
+		(layer "F.SilkS")
+		(uuid "e3bcfefc-afc0-43a3-b174-25f56524ee95")
+	)
+	(gr_line
+		(start 155.53 104.7)
+		(end 155.53 121.6)
+		(stroke
+			(width 0.15)
+			(type default)
+		)
+		(layer "F.SilkS")
+		(uuid "f2ba90f7-a04c-42f4-bfa1-9e05b99b0ecd")
+	)
 	(gr_poly
 		(pts
 			(xy 120.2605 78.0323) (xy 116.6625 78.0323) (xy 116.6625 68.9752) (xy 120.2605 68.9752)
@@ -27651,27 +27731,28 @@
 		(layer "Edge.Cuts")
 		(uuid "daf35078-c6d3-44d1-9dc0-ee2fccc21c19")
 	)
-	(gr_text "1=LOCK 2=AUTO\nON = closed"
-		(at 155.6 133.4 0)
+	(gr_text "2=AUTO"
+		(at 156.2 135.27 0)
 		(layer "F.SilkS")
-		(uuid "184c92cb-edc7-4291-9f85-4e119452003e")
+		(uuid "47a54bf7-1512-4be1-ac76-c762aa7ee62e")
 		(effects
 			(font
 				(size 0.9 0.9)
-				(thickness 0.135)
+				(thickness 0.15)
 			)
 			(justify left)
 		)
 	)
-	(gr_text "TANG NANO 20K - USB TO THIS EDGE <"
-		(at 128 100.6 0)
+	(gr_text "ON = closed"
+		(at 156.2 137.65 0)
 		(layer "F.SilkS")
-		(uuid "4aa55661-722a-4d16-a02e-366a69da3c30")
+		(uuid "5b6d9eac-1310-447c-a430-4d870342e6ae")
 		(effects
 			(font
 				(size 0.9 0.9)
-				(thickness 0.135)
+				(thickness 0.15)
 			)
+			(justify left)
 		)
 	)
 	(gr_text "PANEL"
@@ -27693,6 +27774,18 @@
 			(font
 				(size 0.9 0.9)
 				(thickness 0.135)
+			)
+			(justify left)
+		)
+	)
+	(gr_text "1=LOCK"
+		(at 156.2 132.729999 0)
+		(layer "F.SilkS")
+		(uuid "89edc89a-5393-4360-b873-24b5245f52e5")
+		(effects
+			(font
+				(size 0.9 0.9)
+				(thickness 0.15)
 			)
 			(justify left)
 		)
@@ -27741,6 +27834,29 @@
 			(font
 				(size 0.9 0.9)
 				(thickness 0.135)
+			)
+			(justify left)
+		)
+	)
+	(gr_text "USB-C"
+		(at 105.255 113.16 90)
+		(layer "F.SilkS")
+		(uuid "d124778c-a7d4-4b4a-b443-b4ae04d756cc")
+		(effects
+			(font
+				(size 1.2 1.2)
+				(thickness 0.2)
+			)
+		)
+	)
+	(gr_text "TANG NANO 20K - USB-C TO THE LEFT EDGE"
+		(at 112.8 100.55 0)
+		(layer "F.SilkS")
+		(uuid "fb7bae02-2102-42bb-9ae1-50eea369564f")
+		(effects
+			(font
+				(size 1.1 1.1)
+				(thickness 0.18)
 			)
 			(justify left)
 		)

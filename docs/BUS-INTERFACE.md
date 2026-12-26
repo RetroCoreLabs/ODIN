@@ -393,15 +393,15 @@ front. Every SMD GND/+3V3 pad has its own via into its plane.
 - 912 vias, 8.8 m of track. Supplies: +5V 0.8 mm, +5V_CARD 0.6 mm, +5V_TANG 0.6 mm, +5V_PANEL
   0.4 mm (IPC-2221 estimate for 1 A at 10 degC rise: 0.3 mm). Worst drop +5V_CARD to the panel
   fuse: 125 mOhm, 0.13 V at 1 A.
-- Silkscreen: title and revision on top, LED and switch labels, Tang orientation; logo and
-  copyright on the back.
+- Silkscreen: title and revision on top, LED and switch labels (SW1: 1=LOCK, 2=AUTO, ON = closed),
+  Tang orientation (outline ends, USB-C outline and arrow at the left edge, "TANG NANO 20K - USB-C
+  TO THE LEFT EDGE"); logo and copyright on the back.
 - 3D: `hardware/kicad/rev1/3d/ODIN-rev1.step` (whole board), the DIN connector model from LOKI,
   and a stand-in Tang Nano 20K model (`3d/Tang_Nano_20K.step`, source
   `3d/src/Tang_Nano_20K.FCStd`): board, headers, USB-C and FPGA as boxes, for fit checks only.
 
-Not yet checked: the Tang row spacing (20.32 mm assumed, measure it), and whether anything on
-the Tang's underside clashes with the parts under it (about 11 mm of clearance above ODIN's top
-side). The SW1 and J4 land patterns are checked against their datasheets (section 7).
+Checked 2026-12-26: the Tang row spacing is 20.32 mm (Sipeed's dimension drawing), and the
+tallest parts under the Tang are 1.75 mm against 8.5 mm sockets (TODO.md). The SW1 and J4 land patterns are checked against their datasheets (section 7).
 
 ![ODIN rev1 PCB, 3D](images/odin-rev1-3d-iso.png)
 

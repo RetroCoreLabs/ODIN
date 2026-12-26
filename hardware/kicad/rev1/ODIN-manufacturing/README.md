@@ -4,6 +4,12 @@ Made 2026-12-26 with KiCad 9.0.7 from `../ODIN.kicad_pcb`. The zones in the save
 filled from the current layout; KiCad's design rules check with schematic parity reported 0 errors,
 0 warnings, 0 unconnected items and 0 schematic/board differences (`design-rules-check.json`).
 
+Remade the same day after a silkscreen update (only `ODIN-F_Silkscreen.gto` changed; the BOM and
+the placement file are the same): the Tang Nano 20K now has its outline ends and a USB-C outline
+with an arrow at the left board edge, and "TANG NANO 20K - USB-C TO THE LEFT EDGE" above J2;
+SW1 has "1=LOCK" and "2=AUTO" level with switches 1 and 2, and "ON = closed" under them.
+Upload the zip that is here now.
+
 | File | Upload where |
 |---|---|
 | `ODIN-gerbers.zip` | "Add gerber file": F.Cu, In1.Cu, In2.Cu, B.Cu, mask, paste, silkscreen, outline and Excellon drill in mm |
@@ -103,7 +109,7 @@ The check above uses JLCPCB's EasyEDA footprints; the preview has the last word.
 | LED1-LED3 | Cathode mark on the GND pad (pad 1) |
 | D1, D2 (SS34, SMA), D3 (SMBJ5.0A, SMB) | Cathode band on pad 1: D1 at +5V_TANG, D2 at +5V_PANEL, D3 at +5V_CARD |
 | J1 | The model covers the whole 3x32 pad field, pin a1 where the silkscreen marks it |
-| J2, J3 | Each 1x20 socket on its own row, 20.32 mm apart |
+| J2, J3 | Each 1x20 socket on its own row, 20.32 mm apart. When fitting the Tang by hand: USB-C to the left edge (the end away from J1), as the silkscreen shows |
 | J4 | Mouth toward the board edge |
 
 ## Regenerating
