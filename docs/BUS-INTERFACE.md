@@ -8,7 +8,7 @@ core (SINTRAN boots on it at 20.25 MHz today). The board carries the bus drivers
 everything else - the CPU, its on-board memory (the Tang's SDRAM), storage (the Tang's microSD)
 and the console (the Tang's USB-UART) - stays on the Tang.
 
-The 40 MHz target of [PLAN.md](PLAN.md) is not reachable on the Tang (Fmax about 23 MHz). rev1 is
+The ND-120's own 39.3216 MHz clock is not reachable on the Tang (Fmax about 23 MHz). rev1 is
 the bring-up board for the bus interface; the electrical design carries over to a later board
 with an Artix-7 on it.
 
@@ -22,7 +22,7 @@ with an Artix-7 on it.
 ## 1. The pin problem and how it is solved
 
 The Tang's two 20-pin headers expose **34 FPGA pins** (Sipeed datasheet: "2x20P 2.54 mm DIP pin
-headers with 34 free IOs"). A CPU card needs about 60 bus signals (PLAN.md section 1). ODIN uses
+headers with 34 free IOs"). A CPU card needs about 60 bus signals. ODIN uses
 the architecture [LOKI](https://github.com/RetroCoreLabs/LOKI) already proved: an 8-bit internal bus **DBUS0-7** with latches and buffers
 hanging off it, plus direct pins only for the strobes that must react within one bus tick.
 
@@ -410,7 +410,7 @@ front. Every SMD GND/+3V3 pad has its own via into its plane.
   underneath and the 2 x 20 header pins; for fit checks only. Part positions are in its Params sheet.
 
 Checked 2026-12-26: the Tang row spacing is 20.32 mm (Sipeed's dimension drawing), and the
-tallest parts under the Tang are 1.75 mm against 8.5 mm sockets (TODO.md). The SW1 and J4 land patterns are checked against their datasheets (section 7).
+tallest parts under the Tang are 1.75 mm against 8.5 mm sockets. The SW1 and J4 land patterns are checked against their datasheets (section 7).
 
 ![ODIN rev1 PCB, 3D](images/odin-rev1-3d-iso.png)
 

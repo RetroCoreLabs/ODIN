@@ -83,7 +83,7 @@ Only what has been checked:
 - **Gateware for the bus interface: not written yet.** What it has to do is specified in
   [BUS-INTERFACE.md](docs/BUS-INTERFACE.md) section 8.
 - **Control panel:** the connector and its 3.3 V link are on the board; the protocol to a panel (the
-  CYD display) is a future extension. Open items: [TODO.md](TODO.md).
+  CYD display) is a future extension.
 
 ## The board (rev1)
 
@@ -132,10 +132,8 @@ silkscreen shows (USB-C outline and arrow).
 | Document | What it covers |
 |---|---|
 | [Bus interface](docs/BUS-INTERFACE.md) | rev1 specification: the pin problem, Tang pin map, port map, bus side, power, control-panel UART, mechanics, schematic, what the gateware must do |
-| [Planning](docs/PLAN.md) | what the 3202D does on the C connector, FPGA and on-board memory options, cost estimates for each option |
 | [Cost](docs/COST.md) | JLCPCB's quote for five boards, every fee, and the Standard PCBA comparison |
 | [Manufacturing files](hardware/kicad/rev1/ODIN-manufacturing/README.md) | what to upload, order settings, JLCPCB limits, stock, the placement check and what to look at in the preview |
-| [Open items](TODO.md) | before ordering, gateware, later, and rev 2 (including the cable to the CYD panel) |
 
 ### Related repositories
 

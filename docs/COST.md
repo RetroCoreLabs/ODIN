@@ -12,7 +12,7 @@ customs and tax are not included either.
 | Bare boards, 99.8 x 98.46 mm, 4 layers, 1.6 mm, green | 8.00 | 1.60 |
 | Assembly and parts, Economic PCBA | 138.03 | 27.61 |
 | **Total, without the Tang Nano 20K** | **146.03** | **29.21** |
-| Tang Nano 20K, one per card (not in the quote, about 27 each, PLAN.md estimate) | about 135 | about 27 |
+| Tang Nano 20K, one per card (not in the quote, about 27 each, an estimate) | about 135 | about 27 |
 
 **Order with a green solder mask.** With another colour JLCPCB moves the 4-layer board to Standard
 PCBA and the same five boards cost $198.79 (below).
@@ -67,5 +67,3 @@ Screenshot: [images/odin-rev1-jlcpcb-quote-standard-pcba.png](images/odin-rev1-j
   is gone when ordering, pre-order it in JLCPCB's parts manager. See
   [ODIN-manufacturing/README.md](../hardware/kicad/rev1/ODIN-manufacturing/README.md).
 - Prices move. This is JLCPCB's quote on the day, not an invoice: the order page has the last word.
-- The earlier planning estimate (all options, before the board existed) is in
-  [PLAN.md](PLAN.md#7-cost-estimates-5-boards-jlcpcb-2026-12-17).
